@@ -18,7 +18,8 @@ import { setRealistic, sim } from "@/lib/store";
 import {
   FLIGHT_BODIES, advanceBodies, bodyDisplacement, bodyIndex, bodyPositions, bodyVelocities, referenceBody, resetBodies, type FlightBody,
 } from "@/lib/flight/bodies";
-import { SUN_MIN_DISTANCE_KM, guardAltitude, proximityGuard, stepShip, type Obstacle } from "@/lib/flight/physics";
+import { C_KM_S, SUN_MIN_DISTANCE_KM, guardAltitude, proximityGuard, stepShip, warpFactor, type Obstacle } from "@/lib/flight/physics";
+import { aberrate, dopplerTint, relativity } from "@/lib/flight/relativity";
 import { flight, flightStore, useFlight } from "@/lib/flight/store";
 
 /*
@@ -51,6 +52,33 @@ function spawn() {
   s.quat.setFromRotationMatrix(new THREE.Matrix4().lookAt(s.pos, aim, new THREE.Vector3(0, 1, 0)));
   flight.throttle = 0;
   flight.ref = bodyIndex("earth");
+  s.tau = 0;
+  s.earth = 0;
+  s.gamma = 1;
+  s.photon = false;
+  flight.timeOffset = 0;
+}
+
+const beta = new THREE.Vector3();
+const dir = new THREE.Vector3();
+const from = new THREE.Vector3();
+/** Observer velocity for the visuals (fraction of c), then each body's apparent place and Doppler factor. */
+function updateApparent() {
+  const s = flight.ship;
+  const v = s.vel.length();
+  // inside the warp bubble the sky stays undistorted (fiction); at exactly c, show the 0.99999c view
+  const inWarp = !s.photon && s.gamma === 1 && v > C_KM_S;
+  if (inWarp || v < 0.001 * C_KM_S) beta.set(0, 0, 0);
+  else beta.copy(s.vel).divideScalar(Math.max(v, 1e-9)).multiplyScalar(Math.min(v / C_KM_S, 0.99999));
+  relativity.uBeta.value.copy(beta);
+  for (let i = 0; i < FLIGHT_BODIES.length; i++) {
+    const a = flight.apparent[i].copy(bodyPositions[i]).sub(s.pos);
+    const d = a.length();
+    if (d > 0 && beta.lengthSq() > 0) {
+      flight.doppler[i] = aberrate(dir.copy(a).divideScalar(d), beta, a);
+      a.multiplyScalar(d);
+    } else flight.doppler[i] = 1;
+  }
 }
 
 /** Clock, body positions, physics. Mounted first so everything else reads this frame's state. */
@@ -64,10 +92,13 @@ function FlightLoop({ ship }: { ship: React.RefObject<THREE.Group | null> }) {
     setRealistic(true);
     spawn();
   }, [launch]);
+  // the explorer shares the sky shaders: leave them undistorted
+  useEffect(() => () => void relativity.uBeta.value.set(0, 0, 0), []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
-    const t = nowSinceJ2000(); // flight always runs on the real clock (1×)
+    // flight runs on the real clock (1×), plus however far Earth has aged ahead of you through time dilation
+    const t = nowSinceJ2000() + flight.timeOffset;
     sim.time = t;
     sim.wall += dt;
     advanceBodies(t);
@@ -83,29 +114,52 @@ function FlightLoop({ ship }: { ship: React.RefObject<THREE.Group | null> }) {
     }
 
     const input = read(dt);
+    from.copy(s.pos);
     if (!flightStore.get().paused) {
       acc.current += dt;
       let n = 0;
+      const earth0 = s.earth;
       while (acc.current >= STEP && n < 24) {
         stepShip(s, input, STEP);
         acc.current -= STEP;
         n++;
       }
       if (n === 24) acc.current = 0;
+      flight.timeOffset += s.earth - earth0 - n * STEP;
     }
-    flight.blockedBy = proximityGuard(s, obstacles, minDist);
+    flight.blockedBy = proximityGuard(s, obstacles, minDist, from);
+    if (flight.blockedBy >= 0 && (s.vel.length() > 0.01 * C_KM_S || s.photon)) {
+      // a fast path that would have hit a body: the drive cuts out at the safety limit
+      s.vel.set(0, 0, 0);
+      flight.throttle = 0;
+      flight.emergencyAt = performance.now();
+      flight.emergencyBody = flight.blockedBy;
+    }
+    if (s.arrived && flight.arrive.active) {
+      flight.arrive.active = false;
+      flight.throttle = 0;
+      flight.arrivedAt = performance.now();
+      flight.arrivedTarget = flight.arrive.target;
+    }
+    updateApparent();
     ship.current?.quaternion.copy(s.quat);
   });
   return null;
 }
 
 /** Puts an object at (body − ship), in metres. */
-function useFloating(index: number, group: React.RefObject<THREE.Object3D | null>) {
+/**
+ * Puts an object where it appears from the ship, in metres (aberration included). With `tint`, also
+ * Doppler-shifts that material's colour as sunlight-coloured (5,800 K) light.
+ */
+function useFloating(index: number, group: React.RefObject<THREE.Object3D | null>, tint?: { mat: React.RefObject<THREE.Material & { color: THREE.Color } | null>; base: THREE.Color }) {
+  const c = useMemo(() => new THREE.Color(), []);
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const p = bodyPositions[index], s = flight.ship.pos;
-    g.position.set((p.x - s.x) * M_PER_KM, (p.y - s.y) * M_PER_KM, (p.z - s.z) * M_PER_KM);
+    g.position.copy(flight.apparent[index]).multiplyScalar(M_PER_KM);
+    const m = tint?.mat.current;
+    if (m) m.color.copy(tint.base).multiply(dopplerTint(flight.doppler[index], 5800, c));
   });
 }
 
@@ -118,7 +172,9 @@ function PlanetBody({ body, index }: { body: FlightBody; index: number }) {
   const def = PLANETS.find((p) => p.key === body.key)!;
   const group = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Mesh>(null);
-  useFloating(index, group);
+  const mat = useRef<THREE.MeshStandardMaterial>(null);
+  const white = useMemo(() => new THREE.Color(1, 1, 1), []);
+  useFloating(index, group, { mat, base: white });
   const map = prepColorTexture(useTexture(TEX.planet(def.key)));
   const clouds = useTexture(TEX.earthClouds);
   const ringMap = useTexture(TEX.saturnRing);
@@ -133,7 +189,7 @@ function PlanetBody({ body, index }: { body: FlightBody; index: number }) {
       <group quaternion={pole}>
         <mesh ref={spin}>
           <sphereGeometry args={[R, 192, 128]} />
-          <meshStandardMaterial map={map} roughness={0.95} metalness={0} />
+          <meshStandardMaterial ref={mat} map={map} roughness={0.95} metalness={0} />
           {def.key === "earth" && (
             <mesh scale={1.004}>
               <sphereGeometry args={[R, 192, 128]} />
@@ -153,14 +209,16 @@ function PlanetBody({ body, index }: { body: FlightBody; index: number }) {
 
 function MoonBody({ body, index }: { body: FlightBody; index: number }) {
   const group = useRef<THREE.Group>(null);
-  useFloating(index, group);
+  const mat = useRef<THREE.MeshStandardMaterial>(null);
+  const base = useMemo(() => new THREE.Color(MOON_TINT[body.key] ?? "#ffffff"), [body.key]);
+  useFloating(index, group, { mat, base });
   const map = prepColorTexture(useTexture(TEX.moon));
   const R = body.radiusKm * M_PER_KM;
   return (
     <group ref={group}>
       <mesh>
         <sphereGeometry args={[R, 128, 96]} />
-        <meshStandardMaterial map={map} color={MOON_TINT[body.key] ?? "#ffffff"} roughness={1} />
+        <meshStandardMaterial ref={mat} map={map} color={base} roughness={1} />
       </mesh>
     </group>
   );
@@ -171,7 +229,9 @@ function SunBody() {
   const mesh = useRef<THREE.Mesh>(null);
   const glow = useRef<THREE.Sprite>(null);
   const light = useRef<THREE.PointLight>(null);
-  useFloating(0, group);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  const base = useMemo(() => new THREE.Color(3.2, 2.9, 2.5), []);
+  useFloating(0, group, { mat, base });
   const tex = prepColorTexture(useTexture(TEX.sun));
   const R = FLIGHT_BODIES[0].radiusKm * M_PER_KM;
   const glowTex = useMemo(
@@ -192,13 +252,109 @@ function SunBody() {
     <group ref={group}>
       <mesh ref={mesh}>
         <sphereGeometry args={[R, 96, 64]} />
-        <meshBasicMaterial map={tex} color={new THREE.Color(3.2, 2.9, 2.5)} toneMapped={false} />
+        <meshBasicMaterial ref={mat} map={tex} color={base} toneMapped={false} />
       </mesh>
       <sprite ref={glow}>
         <spriteMaterial map={glowTex} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} transparent toneMapped={false} color={new THREE.Color(1.4, 1.25, 1.0)} />
       </sprite>
       {/* sunlight: no falloff over the scene (the Sun is the only light source; brightness is tuned for the eye) */}
       <pointLight ref={light} intensity={2.6} decay={0} distance={0} color="#fff3e2" />
+    </group>
+  );
+}
+
+const STREAKS = 900;
+const streakVertex = /* glsl */ `
+  attribute vec3 seed; // x, y offset (m), phase
+  attribute float tip; // 0 = tail, 1 = head
+  uniform float uTime;
+  uniform float uSpeed;
+  uniform float uLength;
+  varying float vTip;
+  void main() {
+    float range = 2400.0;
+    float z = -mod(seed.z * range + uTime * uSpeed, range) + 300.0;
+    vec3 p = vec3(seed.xy, z - tip * uLength);
+    vTip = tip;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`;
+const streakFragment = /* glsl */ `
+  uniform float uOpacity;
+  varying float vTip;
+  void main() {
+    vec3 col = mix(vec3(0.35, 0.6, 1.0), vec3(0.9, 0.97, 1.0), vTip);
+    gl_FragColor = vec4(col * uOpacity * (0.25 + 0.75 * vTip), 1.0);
+  }
+`;
+
+/**
+ * Warp (science fiction): streaks of stretched starlight stream past the ship, longer and faster
+ * the higher the warp factor. Lives in the ship's frame, aligned with its motion.
+ */
+/** Built once, outside React (random seeds and per-frame uniform writes don't belong in render). */
+function makeStreaks() {
+  const seed = new Float32Array(STREAKS * 2 * 3), tip = new Float32Array(STREAKS * 2), pos = new Float32Array(STREAKS * 2 * 3);
+  for (let i = 0; i < STREAKS; i++) {
+    const a = Math.random() * Math.PI * 2, r = 40 + Math.pow(Math.random(), 0.7) * 700, ph = Math.random();
+    for (let e = 0; e < 2; e++) {
+      seed.set([Math.cos(a) * r, Math.sin(a) * r, ph], (i * 2 + e) * 3);
+      tip[i * 2 + e] = e;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geometry.setAttribute("seed", new THREE.BufferAttribute(seed, 3));
+  geometry.setAttribute("tip", new THREE.BufferAttribute(tip, 1));
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uSpeed: { value: 0 }, uLength: { value: 0 }, uOpacity: { value: 0 } },
+    vertexShader: streakVertex,
+    fragmentShader: streakFragment,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    transparent: true,
+    toneMapped: false,
+  });
+  return { geometry, material, level: 0, q: new THREE.Quaternion(), z: new THREE.Vector3(0, 0, -1), d: new THREE.Vector3() };
+}
+let streaks: ReturnType<typeof makeStreaks> | null = null;
+const getStreaks = () => (streaks ??= makeStreaks());
+
+/**
+ * Warp (science fiction): streaks of stretched starlight stream past the ship, longer and faster
+ * the higher the warp factor. Lives in the ship's frame, aligned with its motion.
+ */
+function WarpStreaks() {
+  const group = useRef<THREE.Group>(null);
+  const lines = useRef<THREE.LineSegments>(null);
+  useEffect(() => {
+    const st = getStreaks();
+    if (lines.current) {
+      lines.current.geometry = st.geometry;
+      lines.current.material = st.material;
+    }
+  }, []);
+  useFrame((state, delta) => {
+    const st = getStreaks();
+    const s = flight.ship;
+    const v = s.vel.length();
+    const w = s.gamma === 1 && !s.photon ? warpFactor(v) : 0;
+    st.level += ((w > 0 ? Math.min(1, 0.35 + w * 0.13) : 0) - st.level) * (1 - Math.exp(-delta * 3));
+    const u = st.material.uniforms;
+    u.uTime.value = state.clock.elapsedTime;
+    u.uOpacity.value = st.level * 1.6;
+    u.uSpeed.value = 1500 + 2200 * w;
+    u.uLength.value = 60 + 160 * w;
+    const g = group.current;
+    if (g) {
+      g.visible = st.level > 0.01;
+      if (v > 0) g.quaternion.copy(st.q.setFromUnitVectors(st.z, st.d.copy(s.vel).divideScalar(v)));
+    }
+  });
+  return (
+    <group ref={group} visible={false}>
+      <lineSegments ref={lines} frustumCulled={false} />
     </group>
   );
 }
@@ -243,7 +399,9 @@ function FlightCamera() {
     camera.lookAt(v.look);
     // a slightly wider view as speed builds
     const speed = flight.ship.vel.length();
-    const fov = 58 + 12 * Math.min(1, Math.log10(1 + speed) / Math.log10(501));
+    // near light speed, wider still: the sky crowds forward and a wide view shows the ring forming
+    const b = relativity.uBeta.value.length();
+    const fov = 58 + 12 * Math.min(1, Math.log10(1 + speed) / Math.log10(501)) + 14 * Math.max(0, (b - 0.3) / 0.7) + (warpFactor(speed) > 0 ? 6 : 0);
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov += (fov - camera.fov) * (snap.current ? 1 : 1 - Math.exp(-dt * 2));
       camera.updateProjectionMatrix();
@@ -266,6 +424,7 @@ function World() {
         b.kind === "planet" ? <PlanetBody key={b.key} body={b} index={i} /> : b.kind === "moon" ? <MoonBody key={b.key} body={b} index={i} /> : null
       )}
       <Ship group={ship} />
+      <WarpStreaks />
       <FlightCamera />
     </>
   );

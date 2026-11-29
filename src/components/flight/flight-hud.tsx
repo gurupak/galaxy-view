@@ -5,8 +5,9 @@ import * as THREE from "three";
 import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
 import { FLIGHT_BODIES, bodyIndex, bodyPositions, bodyVelocities } from "@/lib/flight/bodies";
-import { G0, TIERS, TIER_ORDER, targetSpeed } from "@/lib/flight/physics";
-import { flight, flightStore, leaveFlight, useFlight } from "@/lib/flight/store";
+import { Lock } from "lucide-react";
+import { C_KM_S, G0, TIERS, TIER_ORDER, brakeInfo, standoffKm, targetSpeed, warpFactor } from "@/lib/flight/physics";
+import { flight, flightStore, leaveFlight, toggleBrake, useFlight } from "@/lib/flight/store";
 import { AU_KM, LIGHT_SPEED_KM_S } from "@/lib/ephemeris";
 import { formatDuration } from "@/lib/travel";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,15 @@ export function formatKm(km: number): string {
 }
 
 export function formatSpeed(kms: number): { value: string; unit: string } {
+  if (kms >= 10 * C_KM_S * 0.999) return { value: nf(kms / C_KM_S), unit: "× c" };
+  if (kms >= 0.9 * C_KM_S) {
+    // enough nines to tell 0.99c from 0.9999c
+    const beta = kms / C_KM_S;
+    if (beta >= 0.999999) return { value: beta >= 1 ? "1" : beta.toFixed(7), unit: "c" };
+    const digits = Math.min(6, Math.max(2, Math.ceil(-Math.log10(1 - beta)) + 1));
+    return { value: beta.toFixed(digits), unit: "c" };
+  }
+  if (kms >= 0.05 * C_KM_S) return { value: (kms / C_KM_S).toFixed(3), unit: "c" };
   if (kms < 1) return { value: nf(kms * 1000), unit: "m/s" };
   if (kms < 100) return { value: nf(kms, 2), unit: "km/s" };
   return { value: nf(kms, 1), unit: "km/s" };
@@ -46,6 +56,24 @@ function comparison(kms: number) {
   return `${nf(kms / passed[0], 1)}× ${passed[1]}`;
 }
 
+/** Real trips at this speed (Earth-measured distance; "you" = ship time). */
+function lightComparison(kms: number, gamma: number, photon: boolean) {
+  const you = (sec: number) => (photon ? " (you: 0 s)" : gamma > 1.002 ? ` (you: ${formatDuration(sec / gamma)})` : "");
+  if (kms > C_KM_S * 1.001) return `Proxima Centauri in ${formatDuration(4.0175e13 / kms)}`;
+  if (kms < 0.3 * C_KM_S) return `Earth to Mars at its closest in ${formatDuration(54.6e6 / kms)}`;
+  const t = 4.5e9 / kms;
+  return `Sun to Neptune in ${formatDuration(t)}${you(t)}`;
+}
+
+/** Clock since launch: m:ss, h:mm:ss, then days. */
+function formatClock(sec: number) {
+  const t = Math.max(0, sec);
+  if (t >= 86400 * 2) return `${nf(t / 86400, 1)} days`;
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = Math.floor(t % 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`;
+}
+
 // ---------- HUD ----------
 
 const MOON_LABEL_KM = 4e6; // show moon markers only when this close to them (or targeted)
@@ -63,6 +91,10 @@ const v = new THREE.Vector3();
 const fwd = new THREE.Vector3();
 const rel = new THREE.Vector3();
 
+/** A trip near light speed: clocks when it started, so dropping out can sum it up. */
+let trip: { tau: number; earth: number } | null = null;
+let tripShownAt = -1e9;
+
 export function FlightHud() {
   const paused = useFlight((s) => s.paused);
   const tier = useFlight((s) => s.tier);
@@ -70,6 +102,8 @@ export function FlightHud() {
   const camera = useFlight((s) => s.camera);
   const target = useFlight((s) => s.target);
   const launch = useFlight((s) => s.launchNonce);
+  const member = useFlight((s) => s.member);
+  const notice = useFlight((s) => s.notice);
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -105,10 +139,9 @@ export function FlightHud() {
           const b = FLIGHT_BODIES[i];
           const m = markers[i];
           if (!m) return;
-          v.copy(bodyPositions[i]).sub(s.pos);
-          const dist = v.length();
+          const dist = rel.copy(bodyPositions[i]).sub(s.pos).length();
           const show = isTarget || b.kind !== "moon" || dist < MOON_LABEL_KM;
-          v.multiplyScalar(1000).sub(c.position);
+          v.copy(flight.apparent[i]).multiplyScalar(1000).sub(c.position);
           const ahead = v.dot(fwd) > 0;
           if (!show) {
             m.style.display = "none";
@@ -176,16 +209,50 @@ export function FlightHud() {
       if (E.speed) E.speed.textContent = sp.value;
       if (E.unit) E.unit.textContent = sp.unit;
       if (E.relTo) E.relTo.textContent = `relative to ${FLIGHT_BODIES[flight.ref].name}`;
-      if (E.cfrac) E.cfrac.textContent = `${(speed / LIGHT_SPEED_KM_S).toPrecision(2)} c`;
-      if (E.compare) E.compare.textContent = comparison(speed);
+      const wf = s.gamma === 1 && !s.photon ? warpFactor(speed) : 0;
+      if (E.cfrac)
+        E.cfrac.textContent =
+          wf > 0 ? `Warp ${nf(wf, 1)}` : sp.unit === "c" ? `${nf(speed)} km/s` : `${(speed / LIGHT_SPEED_KM_S).toPrecision(2)} c`;
+      if (E.compare) E.compare.textContent = speed > 500 ? lightComparison(speed, s.gamma, s.photon) : comparison(speed);
+
+      // --- relativity panel: the two clocks
+      const rel_ = s.photon || s.gamma > 1.002;
+      if (E.relPanel) E.relPanel.style.display = rel_ || wf > 0 || s.earth - s.tau > 0.05 ? "block" : "none";
+      if (E.gamma) E.gamma.textContent = s.photon ? "∞" : nf(s.gamma, s.gamma < 10 ? 3 : 1);
+      if (E.oneSec)
+        E.oneSec.textContent = s.photon
+          ? "your clock has stopped"
+          : wf > 0
+            ? "1 s for you = 1 s on Earth"
+            : `1 s for you = ${formatDuration(s.gamma)} on Earth`;
+      if (E.shipClock) E.shipClock.textContent = formatClock(s.tau);
+      if (E.earthClock) E.earthClock.textContent = formatClock(s.earth);
+      if (E.aged) E.aged.textContent = s.earth - s.tau > 0.05 ? `Earth has aged ${formatDuration(s.earth - s.tau)} more than you` : "";
+      if (E.photonNote) E.photonNote.style.display = s.photon ? "block" : "none";
+      if (E.warpNote) E.warpNote.style.display = wf > 0 ? "block" : "none";
+      if (E.relNote) E.relNote.style.display = rel_ && !s.photon ? "block" : "none";
+
+      // trip summary when you drop back below 0.1c
+      if ((s.photon || s.gamma > 1.15) && !trip) trip = { tau: s.tau, earth: s.earth };
+      if (trip && !s.photon && speed < 0.1 * C_KM_S) {
+        if (E.trip) E.trip.textContent = `Trip near light speed: you aged ${formatDuration(s.tau - trip.tau)}. Earth aged ${formatDuration(s.earth - trip.earth)}.`;
+        trip = null;
+        tripShownAt = now;
+      }
+      if (E.tripBox) E.tripBox.style.display = now - tripShownAt < 9000 ? "block" : "none";
       const tierDef = TIERS[st.tier];
-      if (E.thr) E.thr.textContent = st.assist ? `${Math.round(Math.max(0, flight.throttle) * 100)}% → ${formatSpeed(targetSpeed(tierDef, flight.throttle)).value} ${formatSpeed(targetSpeed(tierDef, flight.throttle)).unit}` : `${Math.round(flight.throttle * 100)}% thrust`;
+      if (E.assist) {
+        const always = TIERS[st.tier].drive !== "accel";
+        E.assist.textContent = always ? "ON · always above Impulse" : st.assist ? "ON" : "OFF · Newtonian";
+        E.assist.dataset.off = !always && !st.assist ? "1" : "0";
+      }
+      if (E.thr) E.thr.textContent = st.tier === "light" && flight.boost && flight.throttle > 0 ? "riding a light pulse: exactly c" : st.assist || TIERS[st.tier].drive !== "accel" ? `${Math.round(Math.max(0, flight.throttle) * 100)}% → ${formatSpeed(targetSpeed(tierDef, flight.throttle)).value} ${formatSpeed(targetSpeed(tierDef, flight.throttle)).unit}` : `${Math.round(flight.throttle * 100)}% thrust`;
       const g = s.accel / G0;
       if (E.g) {
-        E.g.textContent = g < 0.05 ? "0 g" : g < 10 ? `${nf(g, 1)} g` : `${nf(g)} g`;
+        E.g.textContent = s.photon ? "— (idealised)" : wf > 0 ? "0 g (inside the bubble)" : g < 0.05 ? "0 g" : g < 10 ? `${nf(g, 1)} g` : g < 1e6 ? `${nf(g)} g` : `${nf(g / 1e6, 1)} million g`;
         E.g.dataset.hot = g > 6 ? "1" : "0";
       }
-      if (E.damp) E.damp.style.display = g > 6 ? "block" : "none";
+      if (E.damp) E.damp.style.display = g > 6 && wf === 0 ? "block" : "none";
 
       const earthKm = bodyPositions[earthI].distanceTo(s.pos);
       if (E.light) E.light.textContent = formatDuration(earthKm / LIGHT_SPEED_KM_S);
@@ -204,13 +271,54 @@ export function FlightHud() {
         if (E.tDist) E.tDist.textContent = formatKm(surf) + (center > 0.05 * AU_KM ? ` · ${nf(center / AU_KM, 2)} AU` : "");
         if (E.tLight) E.tLight.textContent = formatDuration(center / LIGHT_SPEED_KM_S);
         if (E.tClose) E.tClose.textContent = `${closing >= 0 ? "" : "−"}${formatSpeed(Math.abs(closing)).value} ${formatSpeed(Math.abs(closing)).unit}`;
-        if (E.tEta) E.tEta.textContent = closing > 0.001 ? formatDuration(surf / closing) : "not closing";
+        if (E.tEta) {
+          const eta = surf / closing;
+          E.tEta.textContent =
+            closing <= 0.001 ? "not closing" : s.photon ? `${formatDuration(eta)} (you: 0 s)` : s.gamma > 1.002 ? `${formatDuration(eta)} (you: ${formatDuration(eta / s.gamma)})` : formatDuration(eta);
+        }
+        // brake to arrive: how long until the last safe moment to brake
+        if (E.brake && E.brakeText && E.brakeBtn) {
+          const standoff = standoffKm(b.radiusKm, b.kind === "star");
+          const info = brakeInfo(s, st.tier, bodyPositions[st.target], standoff);
+          const armed = flight.arrive.active;
+          const parked = now - flight.arrivedAt < 7000 && flight.arrivedTarget === st.target;
+          const show = armed || parked || (speed > 1 && closing > 0 && info.remaining > 0);
+          E.brake.style.display = show ? "block" : "none";
+          let text = "", state = "ok", btn = "Brake to arrive";
+          if (parked && !armed) {
+            text = `Parked ${formatKm(standoff - b.radiusKm)} above ${b.name}`;
+            state = "done";
+          } else if (armed) {
+            const braking = info.needed >= info.remaining * 0.98;
+            text = braking ? `Braking: ${formatKm(Math.max(0, info.remaining))} to go` : `Brake armed: coasting, braking starts in ${formatDuration(Math.max(0, info.secondsLeft))}`;
+            state = "armed";
+            btn = "Cancel brake";
+          } else if (info.canBrake) {
+            text = Number.isFinite(info.secondsLeft) ? `Last safe moment to brake in ${formatDuration(info.secondsLeft)}` : "Brake to stop in front of it";
+            state = info.secondsLeft < 5 ? "hurry" : "ok";
+          } else {
+            text = now - flight.brakeDeniedAt < 2500 ? "Too late: you'll fly past it" : "Too fast to stop before it: you'll fly past";
+            state = "late";
+          }
+          E.brakeText.textContent = text;
+          E.brake.dataset.state = state;
+          E.brakeBtn.textContent = btn;
+          (E.brakeBtn as HTMLButtonElement).disabled = state === "late" || state === "done";
+          E.brakeBtn.style.display = state === "done" ? "none" : "";
+        }
+        if (E.tYou) {
+          // length contraction: along your motion, the distance ahead is shorter by γ for you
+          const show = s.photon || s.gamma > 1.002;
+          E.tYouRow!.style.display = show ? "contents" : "none";
+          if (show) E.tYou.textContent = s.photon ? "0 km (at c)" : formatKm(surf / s.gamma);
+        }
       }
 
       // --- alerts
       const sunKm = s.pos.length();
       let alert = "";
-      if (flight.blockedBy === 0) alert = "Heat limit: as close to the Sun as Parker Solar Probe has ever been";
+      if (now - flight.emergencyAt < 4000) alert = `Emergency stop: your path ran into ${FLIGHT_BODIES[flight.emergencyBody]?.name ?? "a body"}. The drive cut out at the safety limit.`;
+      else if (flight.blockedBy === 0) alert = "Heat limit: as close to the Sun as Parker Solar Probe has ever been";
       else if (flight.blockedBy > 0) alert = `Proximity guard: holding above ${FLIGHT_BODIES[flight.blockedBy].name} (landing comes in a later phase)`;
       else if (sunKm < 0.1 * AU_KM) alert = "Caution: extreme solar heat";
       if (E.alert) {
@@ -288,6 +396,10 @@ export function FlightHud() {
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11px]">
             <dt className="text-cyan-100/45">Distance</dt>
             <dd className="text-right text-cyan-50" ref={set("tDist")} />
+            <div ref={set("tYouRow")} className="hidden">
+              <dt className="text-cyan-100/45" title="Length contraction: along your motion the distance ahead is shorter by γ">You measure</dt>
+              <dd className="text-right text-violet-200" ref={set("tYou")} />
+            </div>
             <dt className="text-cyan-100/45">Light time</dt>
             <dd className="text-right text-cyan-50" ref={set("tLight")} />
             <dt className="text-cyan-100/45">Closing speed</dt>
@@ -295,10 +407,41 @@ export function FlightHud() {
             <dt className="text-cyan-100/45">ETA</dt>
             <dd className="text-right text-cyan-50" ref={set("tEta")} />
           </dl>
+          {/* brake to arrive */}
+          <div ref={set("brake")} className="group/brake mt-2 hidden border-t border-white/10 pt-2" data-state="ok">
+            <p
+              ref={set("brakeText")}
+              className="font-sans text-[11px] text-cyan-50 group-data-[state=hurry]/brake:text-amber-200 group-data-[state=late]/brake:text-white/45 group-data-[state=done]/brake:text-lime-300 group-data-[state=armed]/brake:text-lime-200"
+            />
+            <button
+              ref={set("brakeBtn")}
+              type="button"
+              onClick={toggleBrake}
+              className="pointer-events-auto mt-1.5 w-full rounded-md border border-amber-300/50 bg-amber-400/15 px-2 py-1 font-sans text-xs font-medium text-amber-50 transition hover:bg-amber-400/25 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-white/30 group-data-[state=armed]/brake:border-lime-300/50 group-data-[state=armed]/brake:bg-lime-400/10 group-data-[state=armed]/brake:text-lime-50"
+            >
+              Brake to arrive
+            </button>
+            <p className="mt-1 text-center font-sans text-[10px] text-white/35">
+              or press <Kbd>B</Kbd>
+            </p>
+          </div>
           <div className="mt-2 border-t border-white/10 pt-2 text-[11px]">
             <span className="text-cyan-100/45">Message to Earth takes </span>
             <span className="text-cyan-50" ref={set("light")} />
           </div>
+        </div>
+
+        {/* locked tier notice */}
+        {notice && (
+          <p className="absolute left-1/2 top-[30%] -translate-x-1/2 rounded-md border border-cyan-300/40 bg-cyan-500/10 px-3 py-1.5 text-center font-sans text-xs text-cyan-50 backdrop-blur">
+            {notice}
+          </p>
+        )}
+
+        {/* trip summary after a run near light speed */}
+        <div ref={set("tripBox")} className="absolute left-1/2 top-[36%] hidden -translate-x-1/2 rounded-lg border border-violet-300/30 bg-black/60 px-4 py-2.5 text-center backdrop-blur-md">
+          <p className="text-[9px] uppercase tracking-[0.35em] text-violet-200/70">Time dilation</p>
+          <p className="mt-1 font-sans text-sm text-white" ref={set("trip")} />
         </div>
 
         {/* alert */}
@@ -320,12 +463,19 @@ export function FlightHud() {
             </p>
             <p className="mt-0.5 h-3.5 font-sans text-[11px] text-white/55" ref={set("compare")} />
             <div className="mt-2.5 flex items-center gap-2 border-t border-white/10 pt-2 text-[10px] uppercase tracking-widest">
-              {TIER_ORDER.map((k) => (
-                <span key={k} className={cn("rounded px-1.5 py-0.5", k === tier ? "bg-cyan-300/20 text-cyan-50" : "text-white/30")}>
-                  {TIERS[k].label}
-                </span>
-              ))}
-              <span className="rounded px-1.5 py-0.5 text-white/20" title="Cruise, Light and Warp arrive in phase 3">Cruise · Light · Warp</span>
+              {TIER_ORDER.map((k) => {
+                const locked = TIERS[k].members && !member;
+                return (
+                  <span
+                    key={k}
+                    className={cn("flex items-center gap-1 rounded px-1.5 py-0.5", k === tier ? "bg-cyan-300/20 text-cyan-50" : locked ? "text-white/20" : "text-white/35")}
+                    title={locked ? "Sign up to unlock" : undefined}
+                  >
+                    {locked && <Lock className="size-2.5" />}
+                    {TIERS[k].label}
+                  </span>
+                );
+              })}
             </div>
             <div className="mt-1.5 flex items-center justify-between gap-4 text-[11px]">
               <span className="text-cyan-100/50">Throttle</span>
@@ -333,14 +483,41 @@ export function FlightHud() {
             </div>
             <div className="flex items-center justify-between gap-4 text-[11px]">
               <span className="text-cyan-100/50">Flight Assist</span>
-              <span className={assist ? "text-lime-300" : "text-amber-300"}>{assist ? "ON" : "OFF · Newtonian"}</span>
+              <span ref={set("assist")} className="text-lime-300 data-[off=1]:text-amber-300">{assist ? "ON" : "OFF · Newtonian"}</span>
             </div>
             <div className="flex items-center justify-between gap-4 text-[11px]">
               <span className="text-cyan-100/50">Acceleration</span>
               <span className="tabular-nums text-cyan-50 data-[hot=1]:text-amber-200" ref={set("g")} />
             </div>
+            {/* relativity: two clocks */}
+            <div ref={set("relPanel")} className="mt-2 hidden max-w-[17rem] border-t border-white/10 pt-2 text-[11px]">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-violet-200/70" title="Lorentz factor: how much slower your clock runs than Earth's">γ</span>
+                <span className="tabular-nums text-violet-100" ref={set("gamma")} />
+              </div>
+              <p className="text-right font-sans text-[10px] text-violet-100/60" ref={set("oneSec")} />
+              <div className="mt-1 flex items-center justify-between gap-4">
+                <span className="text-cyan-100/50">Ship clock</span>
+                <span className="tabular-nums text-cyan-50" ref={set("shipClock")} />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-cyan-100/50">Earth clock</span>
+                <span className="tabular-nums text-cyan-50" ref={set("earthClock")} />
+              </div>
+              <p className="mt-0.5 font-sans text-[10px] text-violet-100/70" ref={set("aged")} />
+              <p ref={set("relNote")} className="mt-1 hidden font-sans text-[10px] leading-snug text-white/50">
+                Real relativity: the sky crowds forward (aberration), stars ahead turn blue and those behind turn red (Doppler).
+              </p>
+              <p ref={set("photonNote")} className="mt-1 hidden font-sans text-[10px] leading-snug text-amber-200/80">
+                Idealised: riding a light pulse at exactly c. Nothing with mass can reach c; for light itself no time passes.
+              </p>
+              <p ref={set("warpNote")} className="mt-1 hidden font-sans text-[10px] leading-snug text-amber-200/80">
+                Beyond physics: science fiction. Space folds round the ship, so there&apos;s no time dilation and the sky doesn&apos;t distort.
+              </p>
+            </div>
             <p ref={set("damp")} className="mt-1 hidden max-w-[15rem] font-sans text-[10px] leading-snug text-amber-200/70">
-              Inertial dampers on (science fiction). A real crew survives about 5 g; at that rate {t.label} speeds take hours to reach.
+              Inertial dampers on (science fiction). A real crew survives about 5 g;{" "}
+              {t.drive === "accel" ? `at that rate ${t.label} speeds take hours to reach.` : "even at a steady 1 g, getting close to light speed takes about a year."}
             </p>
           </div>
         </div>
@@ -354,6 +531,7 @@ export function FlightHud() {
           <span><Kbd>A</Kbd><Kbd>D</Kbd> <Kbd>Space</Kbd><Kbd>C</Kbd> strafe</span>
           <span><Kbd>Q</Kbd><Kbd>E</Kbd> roll</span>
           <span><Kbd>[</Kbd><Kbd>]</Kbd> tier</span>
+          <span><Kbd>B</Kbd> brake</span>
           <span><Kbd>G</Kbd> assist</span>
           <span><Kbd>V</Kbd> camera</span>
           <span><Kbd>Esc</Kbd> menu</span>
@@ -375,11 +553,12 @@ const CONTROLS: [string[], string][] = [
   [["Z", "X"], "Full throttle / all stop"],
   [["A", "D"], "Strafe left / right"],
   [["Space", "C"], "Strafe up / down"],
-  [["Shift"], "Boost (+50%) while held"],
-  [["[", "]"], "Speed tier: Thrusters / Impulse"],
+  [["Shift"], "Boost (+50%); in Light, ride a light pulse at exactly c"],
+  [["[", "]"], "Speed tier: Thrusters / Impulse / Cruise / Light / Warp"],
   [["G"], "Flight Assist on / off (off = real Newtonian drift)"],
   [["2", "3", "V"], "Chase near / chase far / cycle"],
   [["T"], "Next target (Shift+T previous)"],
+  [["B"], "Brake to arrive: park in front of the target (press before the last safe moment)"],
   [["H"], "Hide / show HUD"],
   [["F"], "Fullscreen"],
   [["Shift", "F"], "Leave flight mode"],

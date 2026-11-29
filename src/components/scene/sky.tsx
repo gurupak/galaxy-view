@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { TEX, prepColorTexture } from "@/lib/textures";
+import { RELATIVITY_GLSL, relativity } from "@/lib/flight/relativity";
 
 /*
  * The real sky: Solar System Scope's star map (built from ESO/Gaia imagery), an equirectangular
@@ -44,8 +45,12 @@ const fragment = /* glsl */ `
   uniform float gain;
   varying vec3 vDir;
   const float PI = 3.141592653589793;
+  ${RELATIVITY_GLSL}
   void main() {
-    vec3 g = toGal * normalize(vDir);
+    // near light speed (flight mode only) each pixel shows light from further back, colour-shifted
+    float D;
+    vec3 src = relSource(normalize(vDir), D);
+    vec3 g = toGal * src;
     float l = atan(g.y, g.x);          // galactic longitude
     float b = asin(clamp(g.z, -1.0, 1.0)); // galactic latitude
     // this map: l = 0 at the centre, increasing to the left; south at the top
@@ -55,6 +60,10 @@ const fragment = /* glsl */ `
     vec2 dx = dFdx(uv), dy = dFdy(uv), dx2 = dFdx(uv2), dy2 = dFdy(uv2);
     if (dot(dx2, dx2) + dot(dy2, dy2) < dot(dx, dx) + dot(dy, dy)) { dx = dx2; dy = dy2; }
     vec3 c = textureGrad(map, uv, dx, dy).rgb * gain;
+    if (D != 1.0) {
+      // treat the Milky Way's light as ~5,000 K starlight; surface brightness follows the shifted black body
+      c *= relBlackbody(D * 5000.0) / relBlackbody(5000.0) * min(relPlanckV(D * 5000.0) / relPlanckV(5000.0), 8.0);
+    }
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -68,7 +77,7 @@ export function Sky({ fade }: { fade?: () => number } = {}) {
   const map = useTexture(TEX.milkyWay);
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
-      uniforms: { map: { value: prepColorTexture(map) }, toGal: { value: SCENE_TO_GAL }, gain: { value: 3.2 } },
+      uniforms: { map: { value: prepColorTexture(map) }, toGal: { value: SCENE_TO_GAL }, gain: { value: 3.2 }, ...relativity },
       vertexShader: vertex,
       fragmentShader: fragment,
       side: THREE.BackSide,

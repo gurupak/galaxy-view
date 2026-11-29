@@ -8,7 +8,7 @@ import { LoadingScreen } from "./scene/loading-screen";
 import { CosmicOverlay } from "./cosmos/cosmic-overlay";
 import { cosmosStore, useCosmos } from "@/lib/cosmos";
 import { goToNow, viewStore } from "@/lib/store";
-import { leaveFlight, useFlight } from "@/lib/flight/store";
+import { flightStore, leaveFlight, useFlight } from "@/lib/flight/store";
 import { cn } from "@/lib/utils";
 
 const SolarScene = dynamic(() => import("./scene/solar-scene"), { ssr: false });
@@ -25,6 +25,9 @@ export function SolarSystemView({ member = false }: { member?: boolean }) {
   const [cosmicMounted, setCosmicMounted] = useState(false);
   const [cosmicVisible, setCosmicVisible] = useState(false);
 
+  useEffect(() => {
+    flightStore.set({ member, tier: member ? flightStore.get().tier : "thrusters" });
+  }, [member]);
   useEffect(() => {
     viewStore.set({ uiHidden: false, focus: null });
     cosmosStore.set({ mode: "solar" });
