@@ -333,6 +333,8 @@ export function FlightHud() {
         {/* bottom hint bar */}
         <div className="absolute inset-x-0 bottom-4 mx-auto hidden w-fit items-center gap-3 rounded-full border border-white/10 bg-black/40 px-4 py-1.5 font-sans text-[11px] text-white/55 backdrop-blur-md md:flex">
           <span><Kbd>Mouse</Kbd> steer</span>
+          <span><Kbd>Right-drag</Kbd> look</span>
+          <span><Kbd>Click</Kbd> target</span>
           <span><Kbd>W</Kbd><Kbd>S</Kbd> throttle</span>
           <span><Kbd>A</Kbd><Kbd>D</Kbd> <Kbd>Space</Kbd><Kbd>C</Kbd> strafe</span>
           <span><Kbd>Q</Kbd><Kbd>E</Kbd> roll</span>
@@ -350,6 +352,8 @@ export function FlightHud() {
 
 const CONTROLS: [string[], string][] = [
   [["Mouse"], "Steer: move away from the centre to pitch and yaw"],
+  [["Right-drag"], "Look around the ship (eases back on release)"],
+  [["Click"], "Target the planet, moon or Sun under the pointer"],
   [["↑", "↓", "←", "→"], "Pitch and yaw from the keyboard"],
   [["Q", "E"], "Roll left / right"],
   [["W", "S"], "Throttle up / down (wheel for fine steps)"],

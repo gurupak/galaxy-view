@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FLIGHT_BODIES } from "@/lib/flight/bodies";
+import * as THREE from "three";
+import { FLIGHT_BODIES, bodyPositions } from "@/lib/flight/bodies";
 import { TIERS, TIER_ORDER, throttleForSpeed, type ShipInput } from "@/lib/flight/physics";
 import { flight, flightStore, leaveFlight } from "@/lib/flight/store";
 
@@ -17,6 +18,32 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 // reused every frame (no per-frame allocation)
 const input: ShipInput = { pitch: 0, yaw: 0, roll: 0, strafeX: 0, strafeY: 0, throttle: 0, boost: false, assist: true, tier: "thrusters" };
+
+const pv = new THREE.Vector3();
+/** Body whose on-screen position (or disc) is nearest the pointer, within 48 px; -1 if none. */
+function pickBody(px: number, py: number): number {
+  const cam = flight.camera;
+  if (!cam) return -1;
+  const W = window.innerWidth, H = window.innerHeight;
+  const fwd = cam.getWorldDirection(new THREE.Vector3());
+  let best = -1, bestD = 48;
+  FLIGHT_BODIES.forEach((b, i) => {
+    pv.copy(bodyPositions[i]).sub(flight.ship.pos);
+    const dist = pv.length();
+    pv.multiplyScalar(1000).sub(cam.position);
+    if (pv.dot(fwd) <= 0) return;
+    pv.add(cam.position).project(cam);
+    const x = (pv.x * 0.5 + 0.5) * W, y = (-pv.y * 0.5 + 0.5) * H;
+    // apparent radius in pixels, so a click anywhere on a big nearby planet counts
+    const rPx = (Math.atan(b.radiusKm / Math.max(dist, 1)) / ((cam.fov * Math.PI) / 360)) * (H / 2);
+    const d = Math.max(0, Math.hypot(x - px, y - py) - rPx);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best;
+}
 
 /** Keyboard + mouse → flight controls. Returns a function that builds this frame's ShipInput. */
 export function useFlightInput() {
@@ -73,14 +100,30 @@ export function useFlightInput() {
     const up = (e: KeyboardEvent) => h.delete(e.code);
     const blur = () => h.clear();
 
+    // clicks on menus and buttons keep working; everything else in the flight view belongs to the ship
+    const onUi = (e: Event) => !!(e.target as HTMLElement | null)?.closest?.("button, a, input, [role=dialog]");
+    let downAt: { x: number; y: number } | null = null;
     const press = (e: PointerEvent) => {
-      if (e.button === 2 && (e.target as HTMLElement | null)?.tagName === "CANVAS") flight.look.active = true;
+      if (onUi(e) || flightStore.get().paused) return;
+      if (e.button === 2) {
+        e.preventDefault();
+        flight.look.active = true;
+      } else if (e.button === 0 || e.button === 1) {
+        if (e.button === 1) e.preventDefault(); // no autoscroll
+        downAt = { x: e.clientX, y: e.clientY };
+      }
     };
     const release = (e: PointerEvent) => {
       if (e.button === 2) flight.look.active = false;
+      if ((e.button === 0 || e.button === 1) && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
+        // click a planet, moon or the Sun (or its marker) to make it the target
+        const i = pickBody(e.clientX, e.clientY);
+        if (i >= 0) flightStore.set({ target: i });
+      }
+      downAt = null;
     };
     const noMenu = (e: MouseEvent) => {
-      if ((e.target as HTMLElement | null)?.tagName === "CANVAS") e.preventDefault();
+      if (!onUi(e)) e.preventDefault(); // right button is free look, never the browser menu
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
