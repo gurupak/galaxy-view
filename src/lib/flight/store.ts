@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import * as THREE from "three";
-import { newShip, type TierKey } from "./physics";
-import { FLIGHT_BODIES, bodyIndex } from "./bodies";
+import { brakeInfo, newShip, standoffKm, type TierKey } from "./physics";
+import { FLIGHT_BODIES, bodyIndex, bodyPositions } from "./bodies";
 
 export type FlightCamera = "near" | "far";
 
@@ -80,7 +80,30 @@ export const flight = {
   /** performance.now() of the last emergency stop (a fast flight path that would have hit a body) */
   emergencyAt: -1e9,
   emergencyBody: -1,
+  /** brake to arrive: armed for this target, parking `standoff` km from its centre */
+  arrive: { active: false, target: -1, standoff: 0 },
+  /** performance.now() of the last park, and of the last brake press that came too late */
+  arrivedAt: -1e9,
+  arrivedTarget: -1,
+  brakeDeniedAt: -1e9,
 };
+
+/** B / the Brake button: arm a brake-to-arrive on the current target (or cancel one). Too late = nothing happens. */
+export function toggleBrake() {
+  if (flight.arrive.active) {
+    flight.arrive.active = false;
+    return;
+  }
+  const st = flightStore.get();
+  if (st.target < 0) return;
+  const b = FLIGHT_BODIES[st.target];
+  const standoff = standoffKm(b.radiusKm, b.kind === "star");
+  if (!brakeInfo(flight.ship, st.tier, bodyPositions[st.target], standoff).canBrake) {
+    flight.brakeDeniedAt = performance.now();
+    return;
+  }
+  flight.arrive = { active: true, target: st.target, standoff };
+}
 
 export function enterFlight() {
   flightStore.set((s) => ({ active: true, paused: false, launchNonce: s.launchNonce + 1 }));

@@ -6,8 +6,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
 import { FLIGHT_BODIES, bodyIndex, bodyPositions, bodyVelocities } from "@/lib/flight/bodies";
 import { Lock } from "lucide-react";
-import { C_KM_S, G0, TIERS, TIER_ORDER, targetSpeed, warpFactor } from "@/lib/flight/physics";
-import { flight, flightStore, leaveFlight, useFlight } from "@/lib/flight/store";
+import { C_KM_S, G0, TIERS, TIER_ORDER, brakeInfo, standoffKm, targetSpeed, warpFactor } from "@/lib/flight/physics";
+import { flight, flightStore, leaveFlight, toggleBrake, useFlight } from "@/lib/flight/store";
 import { AU_KM, LIGHT_SPEED_KM_S } from "@/lib/ephemeris";
 import { formatDuration } from "@/lib/travel";
 import { cn } from "@/lib/utils";
@@ -276,6 +276,36 @@ export function FlightHud() {
           E.tEta.textContent =
             closing <= 0.001 ? "not closing" : s.photon ? `${formatDuration(eta)} (you: 0 s)` : s.gamma > 1.002 ? `${formatDuration(eta)} (you: ${formatDuration(eta / s.gamma)})` : formatDuration(eta);
         }
+        // brake to arrive: how long until the last safe moment to brake
+        if (E.brake && E.brakeText && E.brakeBtn) {
+          const standoff = standoffKm(b.radiusKm, b.kind === "star");
+          const info = brakeInfo(s, st.tier, bodyPositions[st.target], standoff);
+          const armed = flight.arrive.active;
+          const parked = now - flight.arrivedAt < 7000 && flight.arrivedTarget === st.target;
+          const show = armed || parked || (speed > 1 && closing > 0 && info.remaining > 0);
+          E.brake.style.display = show ? "block" : "none";
+          let text = "", state = "ok", btn = "Brake to arrive";
+          if (parked && !armed) {
+            text = `Parked ${formatKm(standoff - b.radiusKm)} above ${b.name}`;
+            state = "done";
+          } else if (armed) {
+            const braking = info.needed >= info.remaining * 0.98;
+            text = braking ? `Braking: ${formatKm(Math.max(0, info.remaining))} to go` : `Brake armed: coasting, braking starts in ${formatDuration(Math.max(0, info.secondsLeft))}`;
+            state = "armed";
+            btn = "Cancel brake";
+          } else if (info.canBrake) {
+            text = Number.isFinite(info.secondsLeft) ? `Last safe moment to brake in ${formatDuration(info.secondsLeft)}` : "Brake to stop in front of it";
+            state = info.secondsLeft < 5 ? "hurry" : "ok";
+          } else {
+            text = now - flight.brakeDeniedAt < 2500 ? "Too late: you'll fly past it" : "Too fast to stop before it: you'll fly past";
+            state = "late";
+          }
+          E.brakeText.textContent = text;
+          E.brake.dataset.state = state;
+          E.brakeBtn.textContent = btn;
+          (E.brakeBtn as HTMLButtonElement).disabled = state === "late" || state === "done";
+          E.brakeBtn.style.display = state === "done" ? "none" : "";
+        }
         if (E.tYou) {
           // length contraction: along your motion, the distance ahead is shorter by γ for you
           const show = s.photon || s.gamma > 1.002;
@@ -377,6 +407,24 @@ export function FlightHud() {
             <dt className="text-cyan-100/45">ETA</dt>
             <dd className="text-right text-cyan-50" ref={set("tEta")} />
           </dl>
+          {/* brake to arrive */}
+          <div ref={set("brake")} className="group/brake mt-2 hidden border-t border-white/10 pt-2" data-state="ok">
+            <p
+              ref={set("brakeText")}
+              className="font-sans text-[11px] text-cyan-50 group-data-[state=hurry]/brake:text-amber-200 group-data-[state=late]/brake:text-white/45 group-data-[state=done]/brake:text-lime-300 group-data-[state=armed]/brake:text-lime-200"
+            />
+            <button
+              ref={set("brakeBtn")}
+              type="button"
+              onClick={toggleBrake}
+              className="pointer-events-auto mt-1.5 w-full rounded-md border border-amber-300/50 bg-amber-400/15 px-2 py-1 font-sans text-xs font-medium text-amber-50 transition hover:bg-amber-400/25 disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-white/30 group-data-[state=armed]/brake:border-lime-300/50 group-data-[state=armed]/brake:bg-lime-400/10 group-data-[state=armed]/brake:text-lime-50"
+            >
+              Brake to arrive
+            </button>
+            <p className="mt-1 text-center font-sans text-[10px] text-white/35">
+              or press <Kbd>B</Kbd>
+            </p>
+          </div>
           <div className="mt-2 border-t border-white/10 pt-2 text-[11px]">
             <span className="text-cyan-100/45">Message to Earth takes </span>
             <span className="text-cyan-50" ref={set("light")} />
@@ -483,6 +531,7 @@ export function FlightHud() {
           <span><Kbd>A</Kbd><Kbd>D</Kbd> <Kbd>Space</Kbd><Kbd>C</Kbd> strafe</span>
           <span><Kbd>Q</Kbd><Kbd>E</Kbd> roll</span>
           <span><Kbd>[</Kbd><Kbd>]</Kbd> tier</span>
+          <span><Kbd>B</Kbd> brake</span>
           <span><Kbd>G</Kbd> assist</span>
           <span><Kbd>V</Kbd> camera</span>
           <span><Kbd>Esc</Kbd> menu</span>
@@ -509,6 +558,7 @@ const CONTROLS: [string[], string][] = [
   [["G"], "Flight Assist on / off (off = real Newtonian drift)"],
   [["2", "3", "V"], "Chase near / chase far / cycle"],
   [["T"], "Next target (Shift+T previous)"],
+  [["B"], "Brake to arrive: park in front of the target (press before the last safe moment)"],
   [["H"], "Hide / show HUD"],
   [["F"], "Fullscreen"],
   [["Shift", "F"], "Leave flight mode"],

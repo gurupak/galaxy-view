@@ -127,3 +127,31 @@ test("aberration crowds the sky forward and Doppler blue-shifts ahead, red-shift
   // straight behind: red-shifted by sqrt((1−β)/(1+β))
   close(aberrate(new THREE.Vector3(-1, 0, 0), beta, out), Math.sqrt(0.01 / 1.99), 1e-6);
 });
+
+test("brake to arrive parks the ship at the standoff distance, if pressed before the last safe point", async () => {
+  const { brakeInfo, brakingDistance, brakingSpeed, standoffKm } = await import("../src/lib/flight/physics.ts");
+  for (const k of ["impulse", "cruise", "light", "warp"] as const)
+    for (const v of [100, 0.3 * C_KM_S, 0.999 * C_KM_S, 500 * C_KM_S]) {
+      if (k !== "warp" && v >= C_KM_S) continue;
+      close(brakingSpeed(k, brakingDistance(k, v)) / v, 1, 1e-6, k);
+    }
+  const center = new THREE.Vector3(0, 0, -5e7); // a Moon-sized target 50 million km ahead
+  const standoff = standoffKm(1737.4);
+  for (const [tier, beta] of [["cruise", 0.5], ["light", 0.999], ["warp", 30]] as const) {
+    const s = newShip();
+    s.vel.set(0, 0, -beta * C_KM_S);
+    s.gamma = beta < 1 ? lorentz(beta * C_KM_S) : 1;
+    const info = brakeInfo(s, tier, center, standoff);
+    assert.ok(info.canBrake, `${tier} can brake from 50 million km`);
+    const i = input({ tier, throttle: 1, arrive: { center, standoff } });
+    for (let n = 0; n < 120 * 600 && !s.arrived; n++) stepShip(s, i, 1 / 120);
+    assert.ok(s.arrived, `${tier} arrived`);
+    close(s.pos.distanceTo(center), standoff, 1, `${tier} parked at the standoff`);
+    assert.equal(s.vel.length(), 0);
+  }
+  // too late: closer than the braking distance
+  const s = newShip();
+  s.vel.set(0, 0, -0.9999 * C_KM_S);
+  s.gamma = lorentz(0.9999 * C_KM_S);
+  assert.equal(brakeInfo(s, "light", new THREE.Vector3(0, 0, -1e6), standoff).canBrake, false);
+});

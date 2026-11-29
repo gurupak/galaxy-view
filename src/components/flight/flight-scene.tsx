@@ -135,6 +135,12 @@ function FlightLoop({ ship }: { ship: React.RefObject<THREE.Group | null> }) {
       flight.emergencyAt = performance.now();
       flight.emergencyBody = flight.blockedBy;
     }
+    if (s.arrived && flight.arrive.active) {
+      flight.arrive.active = false;
+      flight.throttle = 0;
+      flight.arrivedAt = performance.now();
+      flight.arrivedTarget = flight.arrive.target;
+    }
     updateApparent();
     ship.current?.quaternion.copy(s.quat);
   });

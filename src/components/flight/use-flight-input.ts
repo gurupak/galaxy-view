@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { FLIGHT_BODIES } from "@/lib/flight/bodies";
+import { FLIGHT_BODIES, bodyPositions } from "@/lib/flight/bodies";
 import { TIERS, TIER_ORDER, throttleForSpeed, type ShipInput } from "@/lib/flight/physics";
-import { flight, flightStore, leaveFlight } from "@/lib/flight/store";
+import { flight, flightStore, leaveFlight, toggleBrake } from "@/lib/flight/store";
 
 const THROTTLE_RATE = 0.5; // per second while W/S is held
 const DEAD_ZONE = 0.08; // fraction of the stick radius where the mouse does nothing
@@ -17,7 +17,8 @@ const isTyping = (e: KeyboardEvent) => {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 // reused every frame (no per-frame allocation)
-const input: ShipInput = { pitch: 0, yaw: 0, roll: 0, strafeX: 0, strafeY: 0, throttle: 0, boost: false, assist: true, tier: "thrusters" };
+const input: ShipInput = { pitch: 0, yaw: 0, roll: 0, strafeX: 0, strafeY: 0, throttle: 0, boost: false, assist: true, tier: "thrusters", arrive: null };
+const arriveSpec = { center: new THREE.Vector3(), standoff: 0 };
 
 const pv = new THREE.Vector3();
 /** Body whose on-screen position (or disc) is nearest the pointer, within 48 px; -1 if none. */
@@ -56,7 +57,7 @@ export function useFlightInput() {
       const k = e.key.toLowerCase();
       const s = flightStore.get();
       if (e.repeat && !e.code.startsWith("Key") && !e.code.startsWith("Arrow") && e.code !== "Space") return;
-      if (e.repeat && ["f", "z", "x", "g", "v", "t", "2", "3"].includes(k)) return; // toggles fire once per press
+      if (e.repeat && ["f", "z", "x", "g", "v", "t", "b", "2", "3"].includes(k)) return; // toggles fire once per press
 
       if (k === "escape" || k === "?" || (k === "/" && e.shiftKey)) {
         flightStore.set({ paused: !s.paused });
@@ -78,7 +79,11 @@ export function useFlightInput() {
       h.add(e.code);
       if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
 
-      if (k === "z") flight.throttle = 1;
+      // taking the throttle back cancels a brake-to-arrive
+      if (k === "w" || k === "s" || k === "z") flight.arrive.active = false;
+
+      if (k === "b") toggleBrake();
+      else if (k === "z") flight.throttle = 1;
       else if (k === "x") flight.throttle = 0;
       else if (k === "g") flightStore.set({ assist: !s.assist });
       else if (k === "[" || k === "]") {
@@ -98,6 +103,7 @@ export function useFlightInput() {
       else if (k === "t") {
         const n = FLIGHT_BODIES.length;
         flightStore.set({ target: (s.target + (e.shiftKey ? -1 : 1) + n) % n });
+        flight.arrive.active = false;
       }
     };
     const up = (e: KeyboardEvent) => h.delete(e.code);
@@ -121,7 +127,10 @@ export function useFlightInput() {
       if ((e.button === 0 || e.button === 1) && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) {
         // click a planet, moon or the Sun (or its marker) to make it the target
         const i = pickBody(e.clientX, e.clientY);
-        if (i >= 0) flightStore.set({ target: i });
+        if (i >= 0 && i !== flightStore.get().target) {
+          flightStore.set({ target: i });
+          flight.arrive.active = false;
+        }
       }
       downAt = null;
     };
@@ -130,6 +139,12 @@ export function useFlightInput() {
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
+      if (onUi(e) && !flight.look.active) {
+        // reaching for a HUD button: hold the ship steady instead of steering toward the corner
+        flight.stick.x = 0;
+        flight.stick.y = 0;
+        return;
+      }
       if (flight.look.active) {
         // free look: drag swings the camera around the ship; the stick holds still meanwhile
         flight.look.yaw -= e.movementX * 0.006;
@@ -199,6 +214,11 @@ export function useFlightInput() {
     input.boost = flight.boost;
     input.assist = s.assist;
     input.tier = s.tier;
+    if (flight.arrive.active && flight.arrive.target >= 0) {
+      arriveSpec.center.copy(bodyPositions[flight.arrive.target]);
+      arriveSpec.standoff = flight.arrive.standoff;
+      input.arrive = arriveSpec;
+    } else input.arrive = null;
     return input;
   };
 }

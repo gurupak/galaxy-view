@@ -78,6 +78,70 @@ export function throttleForSpeed(tier: Tier, speed: number): number {
   return Math.min(1, Math.log(speed / tier.minSpeed) / Math.log(tier.maxSpeed / tier.minSpeed));
 }
 
+// ---------- brake to arrive ----------
+
+/** Warp bubbles collapse faster than they form: braking eases speed down at this rate (d ln v / dt). */
+const WARP_BRAKE_RATE = 10;
+
+/** Where to park in front of a body: three radii from its centre (at least 1,500 km above the surface). */
+export const standoffKm = (radiusKm: number, isSun = false) => Math.max(radiusKm * 3, radiusKm + 1500, isSun ? SUN_MIN_DISTANCE_KM * 1.3 : 0);
+
+/**
+ * Distance (km, measured from home) the ship needs to stop from `speed` with this tier's drive.
+ * Warp: speed falls exponentially, so v / rate. Cruise and Light: constant proper deceleration,
+ * (c/k)(γ − 1). Thrusters and Impulse: v² / 2a.
+ */
+export function brakingDistance(tierKey: TierKey, speed: number): number {
+  const t = TIERS[tierKey];
+  if (speed <= 0) return 0;
+  if (t.drive === "warp") return speed / WARP_BRAKE_RATE;
+  if (t.drive === "rapidity") return (C_KM_S / t.rate) * (lorentz(Math.min(speed, C_KM_S * 0.99999999)) - 1);
+  return (speed * speed) / (2 * t.accel);
+}
+
+/** Inverse of brakingDistance: the fastest speed that can still stop within `km`. */
+export function brakingSpeed(tierKey: TierKey, km: number): number {
+  const t = TIERS[tierKey];
+  if (km <= 0) return 0;
+  if (t.drive === "warp") return WARP_BRAKE_RATE * km;
+  if (t.drive === "rapidity") {
+    const g = 1 + (t.rate * km) / C_KM_S;
+    return C_KM_S * Math.sqrt(1 - 1 / (g * g));
+  }
+  return Math.sqrt(2 * t.accel * km);
+}
+
+export interface BrakeInfo {
+  /** km left to the parking point */
+  remaining: number;
+  /** km needed to stop from the current speed */
+  needed: number;
+  /** braking now still parks in time */
+  canBrake: boolean;
+  /** ship-time seconds until the last safe moment to brake (Infinity when not closing) */
+  secondsLeft: number;
+}
+
+const toward = new THREE.Vector3();
+/** How the brake-to-arrive looks right now for a target at `center` (km) with parking distance `standoff`. */
+export function brakeInfo(s: ShipState, tierKey: TierKey, center: THREE.Vector3, standoff: number): BrakeInfo {
+  toward.copy(center).sub(s.pos);
+  const dist = toward.length();
+  const remaining = dist - standoff;
+  const speed = s.vel.length();
+  const needed = brakingDistance(tierKey, speed);
+  const closing = dist > 0 ? s.vel.dot(toward) / dist : 0;
+  const perSecond = closing * (s.photon ? 1 : s.gamma); // home-measured km covered per second of ship time
+  const canBrake = remaining > 0 && needed <= remaining && speed > 0.01;
+  const secondsLeft = perSecond > 1e-9 ? (remaining - needed) / perSecond : Infinity;
+  return { remaining, needed, canBrake, secondsLeft };
+}
+
+const qLook = new THREE.Quaternion();
+const mLook = new THREE.Matrix4();
+const ORIGIN = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+
 /** The slowest tier whose drive is rated for this speed (used to slow down from a faster tier). */
 export function tierForSpeed(speed: number): TierKey {
   for (const k of TIER_ORDER) if (speed <= TIERS[k].maxSpeed * 1.25) return k;
@@ -100,6 +164,8 @@ export interface ShipState {
   gamma: number;
   /** riding a light pulse at exactly c (the idealised Light-tier demo) */
   photon: boolean;
+  /** set by stepShip when a brake-to-arrive has parked the ship */
+  arrived: boolean;
 }
 
 export interface ShipInput {
@@ -113,6 +179,8 @@ export interface ShipInput {
   boost: boolean;
   assist: boolean;
   tier: TierKey;
+  /** brake to arrive: fly to `center` (km) and park `standoff` km from it, braking at the last safe moment */
+  arrive?: { center: THREE.Vector3; standoff: number } | null;
 }
 
 export const newShip = (): ShipState => ({
@@ -126,6 +194,7 @@ export const newShip = (): ShipState => ({
   earth: 0,
   gamma: 1,
   photon: false,
+  arrived: false,
 });
 
 const BOOST = 1.5;
@@ -177,7 +246,28 @@ export function stepShip(s: ShipState, input: ShipInput, dt: number): ShipState 
   const before = dv.copy(s.vel);
   s.photon = false;
 
-  if (input.tier === "light" && input.boost && input.throttle > 0) {
+  s.arrived = false;
+  if (input.arrive) {
+    // brake to arrive: head for the target, coast until the braking curve, then follow it down to a stop
+    const a = input.arrive;
+    desired.copy(a.center).sub(s.pos);
+    const dist = desired.length();
+    const rem = dist - a.standoff;
+    desired.divideScalar(dist || 1);
+    // nose swings round to face the target
+    mLook.lookAt(ORIGIN, desired, Math.abs(desired.y) > 0.99 ? right : UP);
+    qLook.setFromRotationMatrix(mLook);
+    s.quat.slerp(qLook, 1 - Math.exp(-2.5 * dt));
+    s.angVel.multiplyScalar(Math.exp(-5 * dt));
+    const g = speed < C_KM_S ? lorentz(speed) : 1;
+    let v = Math.min(speed, brakingSpeed(input.tier, Math.max(0, rem)), Math.max(0, rem) / (g * dt));
+    if (rem <= 0.5 || v < 0.002) {
+      v = 0;
+      s.arrived = true;
+    }
+    s.vel.copy(desired).multiplyScalar(v);
+    s.thrust = speed > v + 1e-9 ? 0.9 : 0.15;
+  } else if (input.tier === "light" && input.boost && input.throttle > 0) {
     // idealised: ride a light pulse. No ship with mass can do this; the HUD says so.
     s.photon = true;
     s.vel.copy(fwd).multiplyScalar(C_KM_S);
