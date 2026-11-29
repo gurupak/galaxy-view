@@ -1,0 +1,85 @@
+"use client";
+
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { radialGlowTexture, sunTexture } from "@/lib/textures";
+import { SUN_RADIUS } from "@/lib/solar-data";
+import { sim, viewStore } from "@/lib/store";
+
+export const SUN_Y = 1;
+export const LIGHT_Y = 9; // light sits above the Sun so shadows are long but finite (artistic cheat)
+
+export function Sun() {
+  const mesh = useRef<THREE.Mesh>(null);
+  const corona = useRef<THREE.Sprite>(null);
+  const tex = useMemo(() => sunTexture(), []);
+  const glow = useMemo(
+    () =>
+      radialGlowTexture([
+        [0, "rgba(255,236,190,1)"],
+        [0.12, "rgba(255,200,120,0.85)"],
+        [0.3, "rgba(255,150,60,0.35)"],
+        [0.6, "rgba(200,90,30,0.08)"],
+        [1, "rgba(0,0,0,0)"],
+      ]),
+    []
+  );
+  const haze = useMemo(
+    () =>
+      radialGlowTexture([
+        [0, "rgba(255,170,90,0.5)"],
+        [0.4, "rgba(160,90,40,0.15)"],
+        [1, "rgba(0,0,0,0)"],
+      ]),
+    []
+  );
+
+  const hazeMat = useRef<THREE.SpriteMaterial>(null);
+  useFrame(() => {
+    const t = sim.time;
+    if (hazeMat.current) hazeMat.current.opacity = 0.08 * (1 - 0.7 * sim.topBlend);
+    if (mesh.current) mesh.current.rotation.y = t * 0.03;
+    if (corona.current) {
+      const s = SUN_RADIUS * (7.5 - 2.5 * sim.topBlend) * (1 + Math.sin(t * 0.7) * 0.015 + Math.sin(t * 1.9) * 0.01);
+      corona.current.scale.set(s, s, 1);
+    }
+  });
+
+  return (
+    <group
+      onClick={(e) => {
+        e.stopPropagation();
+        viewStore.set({ focus: -1 });
+      }}
+    >
+      <mesh ref={mesh} position={[0, SUN_Y, 0]} userData={{ body: -1 }}>
+        <sphereGeometry args={[SUN_RADIUS, 96, 64]} />
+        <meshBasicMaterial map={tex} color={new THREE.Color(9, 7.5, 6)} toneMapped={false} />
+      </mesh>
+      <sprite ref={corona} position={[0, SUN_Y, 0]}>
+        <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={new THREE.Color(2.6, 1.7, 1.0)} />
+      </sprite>
+      {/* wide warm haze that lights up the dust around the Sun */}
+      <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]}>
+        <spriteMaterial ref={hazeMat} map={haze} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.08} />
+      </sprite>
+      <pointLight
+        position={[0, LIGHT_Y, 0]}
+        intensity={1900}
+        decay={1.5}
+        distance={0}
+        color="#ffe2b8"
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-bias={-0.0008}
+        shadow-normalBias={0.03}
+        shadow-camera-near={1}
+        shadow-camera-far={220}
+      />
+      {/* a second, shadowless light from the Sun's center keeps the near disc glowing */}
+      <pointLight position={[0, SUN_Y, 0]} intensity={400} decay={2} color="#ffb070" />
+    </group>
+  );
+}

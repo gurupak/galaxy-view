@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText } from "lucide-react";
+import { GateDialog } from "@/components/gate-dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Kbd } from "@/components/ui/kbd";
+import { PLANETS } from "@/lib/solar-data";
+import { SPEEDS, useView, viewStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
+  {
+    group: "Move",
+    items: [
+      [["W", "S"], "Fly forward / back"],
+      [["A", "D"], "Slide left / right"],
+      [["Q", "E"], "Lower / raise"],
+      [["←", "→", "↑", "↓"], "Orbit around the view"],
+      [["+", "−"], "Zoom in / out"],
+    ],
+  },
+  {
+    group: "Explore",
+    items: [
+      [["1", "–", "8"], "Fly to Mercury … Neptune"],
+      [["0"], "Fly to the Sun"],
+      [["Esc"], "Stop following"],
+      [["R"], "Back to the opening view"],
+      [["T"], "View from above"],
+    ],
+  },
+  {
+    group: "Time & view",
+    items: [
+      [["Space"], "Pause / play"],
+      [["[", "]"], "Slower / faster"],
+      [["\\"], "Normal speed"],
+      [["C"], "Cinematic drift on / off"],
+      [["H"], "Hide / show interface"],
+      [["F"], "Fullscreen"],
+      [["?"], "This help"],
+    ],
+  },
+];
+
+function HelpDialog() {
+  const open = useView((s) => s.helpOpen);
+  return (
+    <Dialog open={open} onOpenChange={(o) => viewStore.set({ helpOpen: o })}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Keyboard &amp; mouse</DialogTitle>
+          <DialogDescription>
+            Drag to orbit, right-drag to pan, scroll to zoom. Click a planet to follow it.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-6 sm:grid-cols-3">
+          {SHORTCUTS.map((g) => (
+            <div key={g.group} className="space-y-2">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-primary/90">{g.group}</h3>
+              <ul className="space-y-1.5">
+                {g.items.map(([keys, label]) => (
+                  <li key={label} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="flex shrink-0 gap-1">
+                      {keys.map((k) => (k === "–" ? <span key={k} className="text-muted-foreground">–</span> : <Kbd key={k}>{k}</Kbd>))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function Overlay({ member = false }: { member?: boolean }) {
+  const [gate, setGate] = useState<string | null>(null);
+  const router = useRouter();
+  const locked = (feature: string, action?: () => void) => () => (member ? action?.() : setGate(feature));
+  const { paused, timeScale, focus, uiHidden } = useView((s) => s);
+  const focused = focus !== null && focus >= 0 ? PLANETS[focus] : null;
+  const step = (d: number) => {
+    const i = SPEEDS.indexOf(timeScale);
+    viewStore.set({ timeScale: SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + d))] });
+  };
+
+  return (
+    <>
+      <HelpDialog />
+      <GateDialog open={gate !== null} onOpenChange={(o) => !o && setGate(null)} feature={gate ?? ""} />
+      <div className={cn("pointer-events-none fixed inset-0 z-10 transition-opacity duration-500", uiHidden && "opacity-0")}>
+        <header className="pointer-events-auto absolute left-4 top-4 sm:left-8 sm:top-7">
+          <Link href="/" className="text-[10px] font-medium uppercase tracking-[0.45em] text-white/45 hover:text-white">Galaxy View</Link>
+          <h1 className="mt-1 text-xl font-light tracking-wide text-white/90 sm:text-2xl">The Solar System</h1>
+        </header>
+
+        {(focused || focus === -1) && (
+          <div className="animate-in fade-in slide-in-from-left-2 absolute bottom-24 left-4 max-w-xs rounded-lg border border-white/10 bg-black/40 p-4 backdrop-blur-md sm:left-8">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80">Following</p>
+            <p className="mt-1 text-lg font-medium text-white">{focused ? focused.name : "The Sun"}</p>
+            <p className="mt-1 text-sm text-white/65">
+              {focused ? focused.fact : "A G-type star holding 99.8% of the Solar System's mass."}
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="pointer-events-auto mt-3 h-7 rounded-full border-white/15 text-xs"
+              onClick={locked("The full fact sheet")}
+              disabled={member}
+            >
+              {member ? <FileText /> : <Lock />} Full fact sheet
+            </Button>
+            <p className="mt-2 text-xs text-white/40">
+              Press <Kbd>Esc</Kbd> to stop following
+            </p>
+          </div>
+        )}
+
+        <nav className="pointer-events-auto absolute inset-x-0 bottom-5 mx-auto hidden w-fit items-center gap-1 rounded-full border border-white/10 bg-black/35 px-2 py-1.5 backdrop-blur-md md:flex">
+          <BodyChip label="Sun" k="0" active={focus === -1} onClick={() => viewStore.set({ focus: -1 })} />
+          {PLANETS.map((p, i) => (
+            <BodyChip key={p.key} label={p.name} k={String(i + 1)} active={focus === i} onClick={() => viewStore.set({ focus: i })} />
+          ))}
+        </nav>
+
+        <div className="pointer-events-auto absolute bottom-4 right-4 flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-1 backdrop-blur-md sm:bottom-5 sm:right-8">
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(-1)} aria-label="Slower">
+            <Rewind />
+          </Button>
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set({ paused: !paused })} aria-label={paused ? "Play" : "Pause"}>
+            {paused ? <Play /> : <Pause />}
+          </Button>
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(1)} aria-label="Faster">
+            <FastForward />
+          </Button>
+          <span className="w-10 text-center font-mono text-xs tabular-nums text-white/70">{timeScale}×</span>
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, resetNonce: v.resetNonce + 1 }))} aria-label="Reset view">
+            <RotateCcw />
+          </Button>
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, topNonce: v.topNonce + 1 }))} aria-label="View from above">
+            <Orbit />
+          </Button>
+          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set({ helpOpen: true })} aria-label="Keyboard shortcuts">
+            <Keyboard />
+          </Button>
+        </div>
+
+        <div className="pointer-events-auto absolute right-4 top-4 flex items-center gap-2 sm:right-8 sm:top-6">
+          <span className="mr-2 hidden text-xs text-white/40 lg:inline">
+            Press <Kbd>?</Kbd> for shortcuts
+          </span>
+          <Button size="sm" variant="outline" className="rounded-full border-white/15" onClick={locked("Travelling to the Milky Way")} disabled={member} title={member ? "Milky Way view is coming next" : undefined}>
+            {member ? <Galaxy /> : <Lock />} Milky Way
+          </Button>
+          <Button size="sm" className="rounded-full" onClick={locked("Nova, the AI teacher", () => router.push("/learn"))}>
+            <Sparkles /> Ask Nova
+          </Button>
+          {!member && (
+            <Button asChild size="sm" variant="ghost" className="hidden rounded-full text-white/70 sm:inline-flex">
+              <Link href="/sign-in?next=/explore">Sign in</Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function BodyChip({ label, k, active, onClick }: { label: string; k: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "group flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-white/60 transition-colors hover:bg-white/10 hover:text-white",
+        active && "bg-white/15 text-white"
+      )}
+    >
+      <span className="font-mono text-[10px] text-white/35 group-hover:text-primary">{k}</span>
+      {label}
+    </button>
+  );
+}
