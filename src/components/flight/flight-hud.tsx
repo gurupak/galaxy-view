@@ -97,10 +97,10 @@ export function FlightHud() {
         cam.getWorldDirection(fwd);
         // the target is placed first, then the Sun and planets, then moons; a label that would land
         // on top of one already placed is hidden (from far away a planet and its moons share a pixel)
+        const c = cam;
         placed.length = 0;
         placeMarker(st.target, true);
         for (const i of LABEL_ORDER) if (i !== st.target) placeMarker(i, false);
-        const c = cam;
         function placeMarker(i: number, isTarget: boolean) {
           const b = FLIGHT_BODIES[i];
           const m = markers[i];
@@ -125,7 +125,6 @@ export function FlightHud() {
             m.style.display = "none";
             return;
           }
-          placed.push({ x, y });
           let edge = false;
           if (!on) {
             // off-screen target: pin an arrow to the screen edge, pointing toward it
@@ -137,6 +136,7 @@ export function FlightHud() {
             edge = true;
             m.style.setProperty("--angle", `${Math.atan2(dy, dx)}rad`);
           }
+          placed.push({ x, y });
           m.style.display = "block";
           m.dataset.edge = edge ? "1" : "0";
           m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
