@@ -5,7 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { CameraControls } from "@react-three/drei";
 import * as THREE from "three";
 import { PLANETS } from "@/lib/solar-data";
-import { SPEEDS, sim, viewStore } from "@/lib/store";
+import { moonViewDistance } from "./moons";
+import { goToNow, sim, stepSpeed, viewStore } from "@/lib/store";
 
 // Opening shot: low, grazing angle with the Sun on the left edge.
 export const OPENING = {
@@ -54,11 +55,20 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
       if (s.topNonce !== prev.topNonce) {
         c.setLookAt(TOP.position.x, TOP.position.y, TOP.position.z, TOP.target.x, TOP.target.y, TOP.target.z, true);
       }
-      if (s.focus !== prev.focus && s.focus !== null) {
+      if (s.focusMoon !== prev.focusMoon && s.focusMoon !== null) {
+        const g = sim.moons.get(s.focusMoon);
+        if (g) {
+          const p = g.getWorldPosition(new THREE.Vector3());
+          const dist = moonViewDistance(g.userData.radius ?? 0.05);
+          const dir = c.camera.position.clone().sub(p).setY(0).normalize();
+          const cam = p.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, dist * 0.3, 0));
+          c.setLookAt(cam.x, cam.y, cam.z, p.x, p.y, p.z, true);
+        }
+      } else if (s.focus !== prev.focus && s.focus !== null && s.focusMoon === null) {
         const body = s.focus === -1 ? null : sim.bodies.get(s.focus);
         const p = s.focus === -1 ? new THREE.Vector3(0, 1, 0) : body?.getWorldPosition(new THREE.Vector3());
         if (p) {
-          const dist = s.focus === -1 ? 34 : Math.max(PLANETS[s.focus].radius * 7, 3.2);
+          const dist = s.focus === -1 ? 24 : Math.max(PLANETS[s.focus].radius * 7, 3.2);
           // approach from the camera's current side, slightly above
           const dir = c.camera.position.clone().sub(p).setY(0).normalize();
           const cam = p.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, dist * 0.28, 0));
@@ -91,7 +101,7 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
 
       if (MOVE_KEYS.has(k)) {
         held.current.add(k);
-        if (s.focus !== null && "wasdqe".includes(k)) viewStore.set({ focus: null });
+        if ((s.focus !== null || s.focusMoon !== null) && "wasdqe".includes(k)) viewStore.set({ focus: null });
         e.preventDefault();
         return;
       }
@@ -107,11 +117,11 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
       } else if (k === "t") {
         viewStore.set((v) => ({ focus: null, topNonce: v.topNonce + 1 }));
       } else if (k === "[" || k === "]") {
-        const i = SPEEDS.indexOf(s.timeScale);
-        const next = SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + (k === "]" ? 1 : -1)))];
-        viewStore.set({ timeScale: next });
+        viewStore.set({ timeScale: stepSpeed(s.timeScale, k === "]" ? 1 : -1) });
       } else if (k === "\\") {
         viewStore.set({ timeScale: 1 });
+      } else if (k === "n") {
+        goToNow();
       } else if (k === "c") {
         viewStore.set({ cinematic: !s.cinematic });
       } else if (k === "h") {
@@ -178,8 +188,8 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
     }
 
     // follow a focused body as it orbits
-    if (s.focus !== null && s.focus >= 0) {
-      const body = sim.bodies.get(s.focus);
+    if (s.focusMoon !== null || (s.focus !== null && s.focus >= 0)) {
+      const body = s.focusMoon !== null ? sim.moons.get(s.focusMoon) : sim.bodies.get(s.focus!);
       if (body) {
         body.getWorldPosition(tmp.current);
         c.moveTo(tmp.current.x, tmp.current.y, tmp.current.z, true);

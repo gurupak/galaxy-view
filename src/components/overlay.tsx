@@ -9,7 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { PLANETS } from "@/lib/solar-data";
-import { SPEEDS, useView, viewStore } from "@/lib/store";
+import { MOONS, type MoonInfo } from "@/lib/moon-catalog";
+import { LIGHT_SPEED_KM_S } from "@/lib/ephemeris";
+import { formatDuration } from "@/lib/travel";
+import { goToNow, speedLabel, stepSpeed, useView, viewStore } from "@/lib/store";
+import { SimClockReadout, LightTimeFacts } from "@/components/time-readouts";
 import { cn } from "@/lib/utils";
 
 const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
@@ -28,6 +32,7 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
     items: [
       [["1", "–", "8"], "Fly to Mercury … Neptune"],
       [["0"], "Fly to the Sun"],
+      [["Click"], "Fly to a planet or moon and follow it"],
       [["Esc"], "Stop following"],
       [["R"], "Back to the opening view"],
       [["T"], "View from above"],
@@ -37,8 +42,9 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
     group: "Time & view",
     items: [
       [["Space"], "Pause / play"],
-      [["[", "]"], "Slower / faster"],
-      [["\\"], "Normal speed"],
+      [["[", "]"], "Slower / faster time"],
+      [["\\"], "Real-time speed"],
+      [["N"], "Jump to now"],
       [["C"], "Cinematic drift on / off"],
       [["H"], "Hide / show interface"],
       [["F"], "Fullscreen"],
@@ -75,6 +81,12 @@ function HelpDialog() {
             </div>
           ))}
         </div>
+        <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-white/40">
+          Planet, Moon, Sun and sky imagery:{" "}
+          <a className="underline underline-offset-2 hover:text-white/70" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a> (CC BY 4.0).
+          Planet positions: NASA/JPL approximate orbital elements. Asteroids and Kuiper belt objects: NASA/JPL Small-Body Database.
+          Distances are compressed so everything fits; directions, motion and timing are real. The dust disc is artistic.
+        </p>
       </DialogContent>
     </Dialog>
   );
@@ -84,11 +96,11 @@ export function Overlay({ member = false }: { member?: boolean }) {
   const [gate, setGate] = useState<string | null>(null);
   const router = useRouter();
   const locked = (feature: string, action?: () => void) => () => (member ? action?.() : setGate(feature));
-  const { paused, timeScale, focus, uiHidden } = useView((s) => s);
+  const { paused, timeScale, focus, focusMoon, uiHidden } = useView((s) => s);
+  const moon = focusMoon ? MOONS.find((m) => m.name === focusMoon) ?? null : null;
   const focused = focus !== null && focus >= 0 ? PLANETS[focus] : null;
   const step = (d: number) => {
-    const i = SPEEDS.indexOf(timeScale);
-    viewStore.set({ timeScale: SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + d))] });
+    viewStore.set({ timeScale: stepSpeed(timeScale, d as 1 | -1) });
   };
 
   return (
@@ -101,13 +113,16 @@ export function Overlay({ member = false }: { member?: boolean }) {
           <h1 className="mt-1 text-xl font-light tracking-wide text-white/90 sm:text-2xl">The Solar System</h1>
         </header>
 
-        {(focused || focus === -1) && (
+        {moon && <MoonCard moon={moon} member={member} onLocked={locked("The full fact sheet")} />}
+
+        {!moon && (focused || focus === -1) && (
           <div className="animate-in fade-in slide-in-from-left-2 absolute bottom-24 left-4 max-w-xs rounded-lg border border-white/10 bg-black/40 p-4 backdrop-blur-md sm:left-8">
             <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80">Following</p>
             <p className="mt-1 text-lg font-medium text-white">{focused ? focused.name : "The Sun"}</p>
             <p className="mt-1 text-sm text-white/65">
               {focused ? focused.fact : "A G-type star holding 99.8% of the Solar System's mass."}
             </p>
+            <LightTimeFacts bodyKey={focused ? focused.key : "sun"} />
             <Button
               size="sm"
               variant="outline"
@@ -130,6 +145,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
           ))}
         </nav>
 
+        <SimClockReadout onNow={goToNow} />
         <div className="pointer-events-auto absolute bottom-4 right-4 flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-1 backdrop-blur-md sm:bottom-5 sm:right-8">
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(-1)} aria-label="Slower">
             <Rewind />
@@ -140,7 +156,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(1)} aria-label="Faster">
             <FastForward />
           </Button>
-          <span className="w-10 text-center font-mono text-xs tabular-nums text-white/70">{timeScale}×</span>
+          <span className="w-20 text-center font-mono text-[11px] tabular-nums text-white/70">{speedLabel(timeScale)}</span>
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, resetNonce: v.resetNonce + 1 }))} aria-label="Reset view">
             <RotateCcw />
           </Button>
@@ -185,5 +201,42 @@ function BodyChip({ label, k, active, onClick }: { label: string; k: string; act
       <span className="font-mono text-[10px] text-white/35 group-hover:text-primary">{k}</span>
       {label}
     </button>
+  );
+}
+
+const PARENT_NAME: Record<string, string> = { pluto: "Pluto", ...Object.fromEntries(PLANETS.map((p) => [p.key, p.name])) };
+
+function MoonCard({ moon, member, onLocked }: { moon: MoonInfo; member: boolean; onLocked: () => void }) {
+  const km = (n: number) => `${Math.round(n).toLocaleString("en-US")} km`;
+  const days = Math.abs(moon.periodDays);
+  const period = days < 2 ? `${(days * 24).toFixed(1)} hours` : `${days.toFixed(1)} days`;
+  const stats: [string, string][] = [
+    ["Diameter", km(moon.radiusKm * 2)],
+    [`Distance from ${PARENT_NAME[moon.parent]}`, km(moon.aKm)],
+    ["One orbit", moon.periodDays < 0 ? `${period} (backwards)` : period],
+    ["Light to reach " + PARENT_NAME[moon.parent], formatDuration(moon.aKm / LIGHT_SPEED_KM_S)],
+    ["Discovered", moon.discovered],
+  ];
+  return (
+    <div className="animate-in fade-in slide-in-from-left-2 absolute bottom-24 left-4 max-w-xs rounded-lg border border-white/10 bg-black/40 p-4 backdrop-blur-md sm:left-8">
+      <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80">Following · Moon of {PARENT_NAME[moon.parent]}</p>
+      <p className="mt-1 text-lg font-medium text-white">{moon.name}</p>
+      <p className="mt-1 text-sm text-white/65">{moon.fact}</p>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-xs">
+        {stats.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-white/45">{k}</dt>
+            <dd className="text-white/80">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {moon.parent !== "pluto" && moon.parent !== "earth" && <LightTimeFacts bodyKey={moon.parent} />}
+      <Button size="sm" variant="outline" className="pointer-events-auto mt-3 h-7 rounded-full border-white/15 text-xs" onClick={onLocked} disabled={member}>
+        {member ? <FileText /> : <Lock />} Full fact sheet
+      </Button>
+      <p className="mt-2 text-xs text-white/40">
+        Press <Kbd>Esc</Kbd> to stop following
+      </p>
+    </div>
   );
 }

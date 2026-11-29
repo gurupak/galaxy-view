@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "bake:textures": "node scripts/bake-textures.mts"
+    "bake:textures": "node scripts/bake-textures.mts",
+    "fetch:textures": "node scripts/fetch-real-textures.mts",
+    "fetch:small-bodies": "node scripts/fetch-small-bodies.mts",
+    "fetch:moons": "node scripts/fetch-moon-elements.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

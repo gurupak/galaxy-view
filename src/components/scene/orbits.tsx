@@ -4,6 +4,8 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLANETS } from "@/lib/solar-data";
+import { planetPosition } from "@/lib/motion";
+import { orbitalPeriodS } from "@/lib/ephemeris";
 import { sim, viewStore } from "@/lib/store";
 
 /** Thin orbit lines; nearly invisible in the grazing shot, clear from above. */
@@ -13,8 +15,14 @@ export function Orbits() {
       PLANETS.map((p) => {
         const pts: THREE.Vector3[] = [];
         for (let i = 0; i <= 256; i++) {
-          const a = (i / 256) * Math.PI * 2;
-          pts.push(new THREE.Vector3(Math.cos(a) * p.orbit, 0.06, Math.sin(a) * p.orbit));
+          if (sim.realistic) {
+            // trace the real (eccentric) orbit over one period
+            const v = planetPosition(p, new THREE.Vector3(), sim.time + (i / 256) * orbitalPeriodS(p.key));
+            pts.push(v.setY(0.06));
+          } else {
+            const a = (i / 256) * Math.PI * 2;
+            pts.push(new THREE.Vector3(Math.cos(a) * p.orbit, 0.06, Math.sin(a) * p.orbit));
+          }
         }
         const geo = new THREE.BufferGeometry().setFromPoints(pts);
         const mat = new THREE.LineBasicMaterial({ color: "#e8eefc", transparent: true, opacity: 0, depthWrite: false });
