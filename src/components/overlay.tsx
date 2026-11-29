@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText } from "lucide-react";
+import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText, Rocket } from "lucide-react";
 import { GateDialog } from "@/components/gate-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import { formatDuration } from "@/lib/travel";
 import { goToNow, speedLabel, stepSpeed, useView, viewStore } from "@/lib/store";
 import { SimClockReadout, LightTimeFacts } from "@/components/time-readouts";
 import { cn } from "@/lib/utils";
+import { enterFlight } from "@/lib/flight/store";
 
 const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
   {
@@ -49,6 +50,7 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
       [["C"], "Cinematic drift on / off"],
       [["H"], "Hide / show interface"],
       [["F"], "Fullscreen"],
+      [["Shift", "F"], "Fly the spaceship"],
       [["?"], "This help"],
     ],
   },
@@ -173,6 +175,9 @@ export function Overlay({ member = false }: { member?: boolean }) {
           <span className="mr-2 hidden text-xs text-white/40 lg:inline">
             Press <Kbd>?</Kbd> for shortcuts
           </span>
+          <Button size="sm" variant="outline" className="rounded-full border-cyan-300/40 text-cyan-100" onClick={enterFlight} title="Fly the Vanta-class scout (Shift+F)">
+            <Rocket /> Fly
+          </Button>
           <Button size="sm" variant="outline" className="rounded-full border-white/15" onClick={locked("Travelling to the Milky Way")} disabled={member} title={member ? "Milky Way view is coming next" : undefined}>
             {member ? <Galaxy /> : <Lock />} Milky Way
           </Button>

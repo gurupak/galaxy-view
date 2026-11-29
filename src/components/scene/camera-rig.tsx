@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { PLANETS } from "@/lib/solar-data";
 import { moonViewDistance } from "./moons";
 import { goToNow, sim, stepSpeed, viewStore } from "@/lib/store";
+import { enterFlight } from "@/lib/flight/store";
 
 // Opening shot: low, grazing angle with the Sun on the left edge.
 export const OPENING = {
@@ -126,6 +127,8 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
         viewStore.set({ cinematic: !s.cinematic });
       } else if (k === "h") {
         viewStore.set({ uiHidden: !s.uiHidden });
+      } else if (k === "f" && e.shiftKey) {
+        enterFlight();
       } else if (k === "f") {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen?.();

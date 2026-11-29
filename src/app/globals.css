@@ -64,3 +64,9 @@
     overflow: hidden;
   }
 }
+
+/* flight mode: the "switching to true scale" veil holds, then fades to reveal the ship */
+@keyframes gv-true-scale {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
