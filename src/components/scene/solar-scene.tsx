@@ -31,7 +31,8 @@ function SimClock() {
 
 export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "splash" }) {
   // set before children render: splash = cinematic row, explorer = real sky
-  setRealistic(mode !== "splash");
+  const splash = mode === "splash";
+  setRealistic(!splash);
   return (
     <Canvas
       shadows="soft"
@@ -41,16 +42,16 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
       style={mode === "splash" ? { pointerEvents: "none" } : undefined}
     >
       <color attach="background" args={["#030407"]} />
-      <fog attach="fog" args={["#030407", 70, 190]} />
+      {splash && <fog attach="fog" args={["#030407", 70, 190]} />}
       <SimClock />
       <ambientLight intensity={0.05} color="#8899bb" />
-      <hemisphereLight args={["#2a2f40", "#1a120a", 0.12]} />
+      {splash && <hemisphereLight args={["#2a2f40", "#1a120a", 0.12]} />}
       <Suspense fallback={null}>
       <Sky />
-      <Sun />
+      <Sun realistic={!splash} />
       <Planets />
-      <DebrisDisc decorativeRocks={mode === "splash"} />
-      {mode !== "splash" && <SmallBodies />}
+      {/* the dusty disc is an artistic look for the splash only; the live explorer shows real space */}
+      {splash ? <DebrisDisc decorativeRocks /> : <SmallBodies />}
       <Orbits />
         {/* mounts after textures load, so the fly-in starts when the scene is visible */}
         <CameraRig mode={mode} />

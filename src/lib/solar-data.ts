@@ -19,6 +19,8 @@ export interface PlanetDef {
 }
 
 export const SUN_RADIUS = 6;
+/** Height of the Sun's centre above the splash disc; in the explorer the ecliptic plane passes through it. */
+export const SUN_CENTER_Y = 1;
 export const SUN_ROTATION_HOURS = 609.12; // 25.38 days at the equator
 
 export const PLANETS: PlanetDef[] = [

@@ -2,7 +2,7 @@
 // Explorer: real positions (JPL elements) and real rotation, driven by sim.time = seconds since J2000.
 // Splash: the cinematic row from the reference image, driven by sim.cine.
 import * as THREE from "three";
-import { PLANETS, angularVelocity, type PlanetDef } from "./solar-data";
+import { PLANETS, SUN_CENTER_Y, angularVelocity, type PlanetDef } from "./solar-data";
 import { YEAR_S, helio, semiMajorAU } from "./ephemeris";
 import { sim } from "./store";
 
@@ -14,7 +14,7 @@ export function planetPosition(def: PlanetDef, out: THREE.Vector3, t = sim.time)
   if (sim.realistic) {
     const p = helio(def.key, t);
     const k = def.orbit / p.a; // keeps eccentricity, compresses distance
-    return out.set(p.x * k, planetHeight(def) + p.z * k, -p.y * k); // real inclination: z (north of the ecliptic) → up
+    return out.set(p.x * k, SUN_CENTER_Y + p.z * k, -p.y * k); // centred on the Sun; real inclination: z (north of the ecliptic) → up
   }
   const a = def.startAngle + angularVelocity(def.orbit) * sim.cine;
   return out.set(Math.cos(a) * def.orbit, planetHeight(def), -Math.sin(a) * def.orbit);

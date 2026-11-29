@@ -9,6 +9,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { auToScene } from "@/lib/motion";
 import { rng } from "@/lib/textures";
 import { sim, useView } from "@/lib/store";
+import { SUN_CENTER_Y } from "@/lib/solar-data";
 
 /*
  * Real asteroids, Jupiter trojans, centaurs and Kuiper belt objects (~3,200 of the largest),
@@ -68,7 +69,7 @@ function position(o: Orbit, jd: number, out: THREE.Vector3) {
   const x = o.px * xp + o.qx * yp, y = o.py * xp + o.qy * yp, z = o.pz * xp + o.qz * yp;
   const r = Math.hypot(x, y, z);
   const k = auToScene(r) / r;
-  return out.set(x * k, 0.15 + z * k, -y * k); // ecliptic → scene axes
+  return out.set(x * k, SUN_CENTER_Y + z * k, -y * k); // ecliptic → scene axes, centred on the Sun
 }
 
 function rockGeometry() {

@@ -234,7 +234,8 @@ function LensFlare({ temperatureK, radius, nearRadii, farRadii }: { temperatureK
     }
     const d = camera.position.distanceTo(state.w) / radius;
     const near = 1 - THREE.MathUtils.smoothstep(d, nearRadii, farRadii * 2);
-    const target = onScreen && state.visible ? 0.3 + 0.7 * near : 0;
+    const ghostNear = 1 - THREE.MathUtils.smoothstep(d, nearRadii, nearRadii * 2); // lens ghosts only right next to the star
+    const target = onScreen && state.visible ? near * near : 0; // only noticeable when close to the star
     state.vis += (target - state.vis) * Math.min(1, dt * 6);
     g.visible = state.vis > 0.01;
     if (!g.visible) return;
@@ -251,7 +252,7 @@ function LensFlare({ temperatureK, radius, nearRadii, farRadii }: { temperatureK
       const s = size * camera.position.distanceTo(state.v.set(x, y, 0.5).unproject(camera)) * (i === 0 ? 0.6 + 0.8 * near : 1);
       child.scale.set(s / Math.max(1, aspect * 0.6), s / Math.max(1, aspect * 0.6), 1);
       const mat = (child as THREE.Sprite).material as THREE.SpriteMaterial;
-      mat.opacity = fade * (i === 0 ? 0.3 : 0.12);
+      mat.opacity = fade * (i === 0 ? 0.25 : 0.06 * ghostNear);
     });
   });
 

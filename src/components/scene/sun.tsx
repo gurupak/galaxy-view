@@ -5,17 +5,18 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
 import { TEX, prepColorTexture, radialGlowTexture } from "@/lib/textures";
-import { SUN_RADIUS, SUN_ROTATION_HOURS } from "@/lib/solar-data";
+import { SUN_CENTER_Y, SUN_RADIUS, SUN_ROTATION_HOURS } from "@/lib/solar-data";
 import { spinAngle } from "@/lib/motion";
 import { StarFlare } from "./star-flare";
 import { CLICK_SLOP, sim, viewStore } from "@/lib/store";
 
 const noRaycast = () => null;
 
-export const SUN_Y = 1;
+export const SUN_Y = SUN_CENTER_Y;
 export const LIGHT_Y = 9; // light sits above the Sun so shadows are long but finite (artistic cheat)
 
-export function Sun() {
+/** `realistic` (explorer): no dust haze, and the light sits at the Sun's centre like the real thing. */
+export function Sun({ realistic = false }: { realistic?: boolean }) {
   const mesh = useRef<THREE.Mesh>(null);
   const corona = useRef<THREE.Sprite>(null);
   const tex = prepColorTexture(useTexture(TEX.sun));
@@ -73,11 +74,13 @@ export function Sun() {
       {/* living corona: streamers, erupting prominences and a lens flare, stronger as the camera nears */}
       <StarFlare radius={SUN_RADIUS} temperatureK={5772} position={[0, SUN_Y, 0]} />
       {/* wide warm haze that lights up the dust around the Sun */}
-      <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]} raycast={noRaycast}>
-        <spriteMaterial ref={hazeMat} map={haze} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.08} />
-      </sprite>
+      {!realistic && (
+        <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]} raycast={noRaycast}>
+          <spriteMaterial ref={hazeMat} map={haze} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.08} />
+        </sprite>
+      )}
       <pointLight
-        position={[0, LIGHT_Y, 0]}
+        position={[0, realistic ? SUN_Y : LIGHT_Y, 0]}
         intensity={1900}
         decay={1.5}
         distance={0}
@@ -91,7 +94,7 @@ export function Sun() {
         shadow-camera-far={220}
       />
       {/* a second, shadowless light from the Sun's center keeps the near disc glowing */}
-      <pointLight position={[0, SUN_Y, 0]} intensity={400} decay={2} color="#ffb070" />
+      {!realistic && <pointLight position={[0, SUN_Y, 0]} intensity={400} decay={2} color="#ffb070" />}
     </group>
   );
 }
