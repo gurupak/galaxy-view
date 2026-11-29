@@ -11,7 +11,8 @@
     "fetch:textures": "node scripts/fetch-real-textures.mts",
     "fetch:small-bodies": "node scripts/fetch-small-bodies.mts",
     "fetch:moons": "node scripts/fetch-moon-elements.mts",
-    "build:sky": "node scripts/build-sky-catalog.mts"
+    "build:sky": "node scripts/build-sky-catalog.mts",
+    "build:nearby": "node scripts/build-nearby-stars.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

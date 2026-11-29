@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { PLANETS } from "@/lib/solar-data";
 import { moonViewDistance } from "./moons";
 import { goToNow, sim, stepSpeed, viewStore } from "@/lib/store";
+import { STOPS, cosmosStore, enterCosmos, handoff } from "@/lib/cosmos";
 
 // Opening shot: low, grazing angle with the Sun on the left edge.
 export const OPENING = {
@@ -19,6 +20,9 @@ export const TOP = {
   target: new THREE.Vector3(2, 0, 4),
 };
 const INTRO_FROM = new THREE.Vector3(70, 26, 70);
+
+const MAX_DISTANCE = 400;
+const atEdge = (c: CameraControls) => c.distance >= MAX_DISTANCE * 0.97;
 
 const MOVE_KEYS = new Set(["w", "a", "s", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright", "+", "=", "-", "_"]);
 
@@ -98,6 +102,11 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
         return;
       }
       if (s.helpOpen) return; // dialog handles Esc itself
+      if (cosmosStore.get().mode !== "solar") return; // the zoom-out view has its own keys
+      if (k === "g") {
+        enterCosmos(STOPS[3]); // fly out to the nearest stars
+        return;
+      }
 
       if (MOVE_KEYS.has(k)) {
         held.current.add(k);
@@ -143,6 +152,39 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
     };
   }, [splash]);
 
+  // scrolling out past the Solar System's edge starts the zoom to the stars
+  useEffect(() => {
+    if (splash) return;
+    const wheel = (e: WheelEvent) => {
+      const c = controls.current;
+      if (!c || e.deltaY <= 0 || cosmosStore.get().mode !== "solar" || viewStore.get().helpOpen) return;
+      if (atEdge(c)) enterCosmos();
+    };
+    window.addEventListener("wheel", wheel, { passive: true });
+    return () => window.removeEventListener("wheel", wheel);
+  }, [splash]);
+
+  // coming back from the zoom out: appear at the edge, looking the same way, and ease in
+  useEffect(() => {
+    if (splash) return;
+    let prev = cosmosStore.get().mode;
+    return cosmosStore.subscribe(() => {
+      const mode = cosmosStore.get().mode;
+      const c = controls.current;
+      if (c && mode === "leaving" && prev !== "leaving") {
+        viewStore.set({ focus: null });
+        const t = c.getTarget(new THREE.Vector3());
+        const d = (handoff.returnDir ?? handoff.dir).clone().normalize();
+        const from = t.clone().addScaledVector(d, MAX_DISTANCE * 0.98);
+        c.setLookAt(from.x, from.y, from.z, t.x, t.y, t.z, false);
+        const to = t.clone().addScaledVector(d, MAX_DISTANCE * 0.55);
+        c.setLookAt(to.x, to.y, to.z, t.x, t.y, t.z, true);
+        handoff.returnDir = null;
+      }
+      prev = mode;
+    });
+  }, [splash]);
+
   useFrame((state, dt) => {
     const c = controls.current;
     if (!c) return;
@@ -184,7 +226,10 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
       if (h.has("arrowup")) c.rotate(0, rot * 0.6, true);
       if (h.has("arrowdown")) c.rotate(0, -rot * 0.6, true);
       if (h.has("+") || h.has("=")) c.dolly(dist * 1.4 * dt, true);
-      if (h.has("-") || h.has("_")) c.dolly(-dist * 1.4 * dt, true);
+      if (h.has("-") || h.has("_")) {
+        if (atEdge(c) && cosmosStore.get().mode === "solar") enterCosmos();
+        c.dolly(-dist * 1.4 * dt, true);
+      }
     }
 
     // follow a focused body as it orbits
@@ -199,6 +244,9 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
     // how far above the disc we are: blends grazing look (0) → top-down look (1)
     c.getTarget(tmpTarget.current);
     const camPos = c.camera.position;
+    // hand-over data for the zoom out
+    handoff.dir.copy(camPos).sub(tmpTarget.current).normalize();
+    handoff.solarDist = c.distance;
     const elev = (camPos.y - tmpTarget.current.y) / Math.max(0.001, camPos.distanceTo(tmpTarget.current));
     const x = Math.min(1, Math.max(0, (elev - 0.3) / 0.45));
     sim.topBlend = x * x * (3 - 2 * x);
@@ -217,7 +265,7 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
       makeDefault
       enabled={!splash}
       minDistance={1.2}
-      maxDistance={400}
+      maxDistance={MAX_DISTANCE}
       dollyToCursor
       draggingSmoothTime={0.12}
       onStart={() => {

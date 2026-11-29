@@ -15,6 +15,7 @@ import { formatDuration } from "@/lib/travel";
 import { goToNow, speedLabel, stepSpeed, useView, viewStore } from "@/lib/store";
 import { SimClockReadout, LightTimeFacts } from "@/components/time-readouts";
 import { cn } from "@/lib/utils";
+import { STOPS, enterCosmos, useCosmos } from "@/lib/cosmos";
 
 const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
   {
@@ -37,6 +38,7 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
       [["R"], "Back to the opening view"],
       [["T"], "View from above"],
       [["L"], "Sky labels: stars, galaxies, black hole"],
+      [["G"], "Zoom out to the stars / back"],
     ],
   },
   {
@@ -86,7 +88,10 @@ function HelpDialog() {
           Planet, Moon, Sun and sky imagery:{" "}
           <a className="underline underline-offset-2 hover:text-white/70" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a> (CC BY 4.0).
           Planet positions: NASA/JPL approximate orbital elements. Asteroids and Kuiper belt objects: NASA/JPL Small-Body Database. Stars: <a className="underline underline-offset-2 hover:text-white/70" href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noreferrer">HYG database</a> v4.0 (CC BY-SA 4.0), 15,600 stars to magnitude 7 at their real positions.
-          Distances are compressed so everything fits; directions, motion and timing are real. The dust disc is artistic.
+          In the Solar System view distances are compressed so everything fits; directions, motion and timing are real.
+          Scroll out past Neptune (or press G) for the true-scale zoom: 3D stars from HYG within 1,500 light years, the Milky Way laid out on the
+          spiral arms measured by Reid et al. 2019, and the Local Group at real distances and orientations. While zoomed out, 1–6 jump between
+          scales. The galaxy particles are a model: nobody has photographed the Milky Way from outside.
         </p>
       </DialogContent>
     </Dialog>
@@ -98,6 +103,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
   const router = useRouter();
   const locked = (feature: string, action?: () => void) => () => (member ? action?.() : setGate(feature));
   const { paused, timeScale, focus, focusMoon, uiHidden } = useView((s) => s);
+  const zoomedOut = useCosmos((s) => s.mode !== "solar");
   const moon = focusMoon ? MOONS.find((m) => m.name === focusMoon) ?? null : null;
   const focused = focus !== null && focus >= 0 ? PLANETS[focus] : null;
   const step = (d: number) => {
@@ -109,6 +115,8 @@ export function Overlay({ member = false }: { member?: boolean }) {
       <HelpDialog />
       <GateDialog open={gate !== null} onOpenChange={(o) => !o && setGate(null)} feature={gate ?? ""} />
       <div className={cn("pointer-events-none fixed inset-0 z-10 transition-opacity duration-500", uiHidden && "opacity-0")}>
+        {/* Solar System only: title, following cards, planet chips, top buttons */}
+        <div className={cn("transition-opacity duration-700", zoomedOut && "invisible opacity-0")}>
         <header className="pointer-events-auto absolute left-4 top-4 sm:left-8 sm:top-7">
           <Link href="/" className="text-[10px] font-medium uppercase tracking-[0.45em] text-white/45 hover:text-white">Galaxy View</Link>
           <h1 className="mt-1 text-xl font-light tracking-wide text-white/90 sm:text-2xl">The Solar System</h1>
@@ -145,6 +153,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
             <BodyChip key={p.key} label={p.name} k={String(i + 1)} active={focus === i} onClick={() => viewStore.set({ focus: i })} />
           ))}
         </nav>
+        </div>
 
         <SimClockReadout onNow={goToNow} />
         <div className="pointer-events-auto absolute bottom-4 right-4 flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-1 backdrop-blur-md sm:bottom-5 sm:right-8">
@@ -158,10 +167,10 @@ export function Overlay({ member = false }: { member?: boolean }) {
             <FastForward />
           </Button>
           <span className="w-20 text-center font-mono text-[11px] tabular-nums text-white/70">{speedLabel(timeScale)}</span>
-          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, resetNonce: v.resetNonce + 1 }))} aria-label="Reset view">
+          <Button size="icon" variant="ghost" className={cn("size-8 rounded-full", zoomedOut && "hidden")} onClick={() => viewStore.set((v) => ({ focus: null, resetNonce: v.resetNonce + 1 }))} aria-label="Reset view">
             <RotateCcw />
           </Button>
-          <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, topNonce: v.topNonce + 1 }))} aria-label="View from above">
+          <Button size="icon" variant="ghost" className={cn("size-8 rounded-full", zoomedOut && "hidden")} onClick={() => viewStore.set((v) => ({ focus: null, topNonce: v.topNonce + 1 }))} aria-label="View from above">
             <Orbit />
           </Button>
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set({ helpOpen: true })} aria-label="Keyboard shortcuts">
@@ -169,12 +178,18 @@ export function Overlay({ member = false }: { member?: boolean }) {
           </Button>
         </div>
 
-        <div className="pointer-events-auto absolute right-4 top-4 flex items-center gap-2 sm:right-8 sm:top-6">
+        <div className={cn("pointer-events-auto absolute right-4 top-4 flex items-center gap-2 transition-opacity duration-700 sm:right-8 sm:top-6", zoomedOut && "invisible opacity-0")}>
           <span className="mr-2 hidden text-xs text-white/40 lg:inline">
             Press <Kbd>?</Kbd> for shortcuts
           </span>
-          <Button size="sm" variant="outline" className="rounded-full border-white/15" onClick={locked("Travelling to the Milky Way")} disabled={member} title={member ? "Milky Way view is coming next" : undefined}>
-            {member ? <Galaxy /> : <Lock />} Milky Way
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-full border-white/15"
+            onClick={() => enterCosmos(member ? STOPS[4] : STOPS[3])}
+            title={member ? "Zoom out to the Milky Way (G: nearest stars)" : "Zoom out to the stars around us (G)"}
+          >
+            <Galaxy /> {member ? "Milky Way" : "Zoom out"}
           </Button>
           <Button size="sm" className="rounded-full" onClick={locked("Nova, the AI teacher", () => router.push("/learn"))}>
             <Sparkles /> Ask Nova
