@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { viewStore } from "@/lib/store";
+import { LoadingScreen } from "@/components/scene/loading-screen";
 
 const SolarScene = dynamic(() => import("@/components/scene/solar-scene"), { ssr: false });
 
@@ -21,6 +22,7 @@ export function SplashBackdrop() {
   return (
     <div className="absolute inset-0" aria-hidden>
       <SolarScene mode="splash" />
+      <LoadingScreen variant="veil" />
     </div>
   );
 }

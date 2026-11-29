@@ -5,7 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { DISC_INNER, DISC_OUTER, angularVelocity } from "@/lib/solar-data";
-import { dotTexture, dustStripTexture, polarRingGeometry, radialGlowTexture, rng } from "@/lib/textures";
+import { useTexture } from "@react-three/drei";
+import { DUST_TEXTURE_COUNT, TEX, dotTexture, polarRingGeometry, prepColorTexture, radialGlowTexture, rng } from "@/lib/textures";
 import { sim } from "@/lib/store";
 
 const RING_COUNT = 36;
@@ -19,10 +20,10 @@ function density(r: number) {
 
 /* ------------------------------ dust rings ------------------------------ */
 function DustRings() {
-  const textures = useMemo(() => Array.from({ length: 6 }, (_, i) => dustStripTexture(11 + i * 17)), []);
+  const textures = useTexture(Array.from({ length: DUST_TEXTURE_COUNT }, (_, i) => TEX.dust(i))).map(prepColorTexture);
   const rings = useMemo(() => {
     const r = rng(42);
-    const out: { inner: number; outer: number; mid: number; phase: number; tex: number; y: number; opacity: number }[] = [];
+    const out: { inner: number; outer: number; mid: number; phase: number; tex: number; y: number; opacity: number; geometry: THREE.BufferGeometry }[] = [];
     // log spacing: narrower rings near the Sun where shear is strongest
     const a = Math.log(DISC_INNER), b = Math.log(DISC_OUTER);
     for (let i = 0; i < RING_COUNT; i++) {
@@ -36,6 +37,7 @@ function DustRings() {
         phase: r() * Math.PI * 2,
         tex: Math.floor(r() * textures.length),
         y: 0.002 * i,
+        geometry: polarRingGeometry(Math.max(DISC_INNER * 0.9, r0 - w * 0.45), r1 + w * 0.45, 256, 1),
         opacity: 0.12 + 0.8 * density((r0 + r1) / 2),
       });
     }
@@ -66,7 +68,7 @@ function DustRings() {
             ref={(m) => {
               meshes.current[i] = m;
             }}
-            geometry={polarRingGeometry(ring.inner, ring.outer, 256, 1)}
+            geometry={ring.geometry}
             position={[0, 0, ring.y]}
             receiveShadow
             renderOrder={-1}
@@ -196,9 +198,11 @@ function DebrisBands() {
     [dot]
   );
   const groups = useRef<(THREE.Group | null)[]>([]);
+  const firstPoints = useRef<THREE.Points>(null);
 
   useFrame(() => {
-    pointsMat.opacity = 0.85 * (1 - 0.85 * sim.topBlend);
+    const pm = firstPoints.current?.material as THREE.PointsMaterial | undefined;
+    if (pm) pm.opacity = 0.85 * (1 - 0.85 * sim.topBlend); // one material shared by every band
     bands.forEach((b, i) => {
       const g = groups.current[i];
       if (g) g.rotation.y = angularVelocity(b.mid) * sim.time;
@@ -218,7 +222,7 @@ function DebrisBands() {
             <Instanced key={set.geo} geometry={geos[set.geo]} material={rockMat} matrices={set.matrices} />
           ))}
           <Instanced geometry={geos[i % 3]} material={boulderMat} matrices={b.boulders} castShadow />
-          <points geometry={b.points} material={pointsMat} />
+          <points ref={i === 0 ? firstPoints : undefined} geometry={b.points} material={pointsMat} />
         </group>
       ))}
     </>

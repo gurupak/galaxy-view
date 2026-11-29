@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AdaptiveDpr } from "@react-three/drei";
 import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
@@ -36,12 +37,15 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
       <SimClock />
       <ambientLight intensity={0.05} color="#8899bb" />
       <hemisphereLight args={["#2a2f40", "#1a120a", 0.12]} />
+      <Suspense fallback={null}>
       <Sky />
       <Sun />
       <Planets />
       <DebrisDisc />
       <Orbits />
-      <CameraRig mode={mode} />
+        {/* mounts after textures load, so the fly-in starts when the scene is visible */}
+        <CameraRig mode={mode} />
+      </Suspense>
       <EffectComposer multisampling={4}>
         <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.85} luminanceSmoothing={0.2} radius={0.62} />
         <Noise opacity={0.035} />
