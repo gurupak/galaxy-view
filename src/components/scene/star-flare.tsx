@@ -32,6 +32,8 @@ const fragment = /* glsl */ `
 uniform float uTime;
 uniform float uNear;     // 0 far away … 1 right next to the star
 uniform float uExtent;   // half-size of the quad in star radii
+uniform float uStreamers; // 0 = no corona rays (as seen from space), 1 = full cinematic rays
+uniform float uFlares;    // prominence strength
 uniform vec3 uColor;
 uniform vec3 uHot;
 varying vec2 vUv;
@@ -63,7 +65,7 @@ void main() {
   float s1 = fbm(vec2(ang * 7.0 + t * 0.015, h * 0.6 - t * 0.05));
   float s2 = fbm(vec2(ang * 19.0 - t * 0.02, h * 1.5 - t * 0.09));
   float streak = pow(s1, 3.0) * 1.3 + pow(s2, 4.0) * 0.7;
-  float corona = streak * exp(-h / reach) + 0.18 * exp(-h * 7.0);
+  float corona = (streak * exp(-h / reach) + 0.18 * exp(-h * 7.0)) * uStreamers;
 
   // flares / prominences: a few loops that rise from the limb, flicker and fade, then reappear elsewhere
   float flare = 0.0;
@@ -86,7 +88,7 @@ void main() {
     flare += loop * jitter * life;
   }
 
-  vec3 col = uColor * corona * mix(0.05, 0.42, uNear * uNear) + uHot * flare * mix(0.15, 1.0, uNear);
+  vec3 col = uColor * corona * mix(0.05, 0.42, uNear * uNear) + uHot * flare * mix(0.15, 1.0, uNear) * uFlares;
   float fadeEdge = 1.0 - smoothstep(uExtent * 0.75, uExtent, r); // never show the quad's square edge
   gl_FragColor = vec4(col * fadeEdge, 1.0);
 }`;
@@ -104,9 +106,13 @@ type Props = {
   farRadii?: number;
   /** Show a camera lens flare when the star is on screen and not hidden behind a body. */
   lensFlare?: boolean;
+  /** Strength of the corona rays (0 = sharp disc as seen from space). */
+  streamers?: number;
+  /** Strength of the prominences on the limb. */
+  flares?: number;
 };
 
-export function StarFlare({ radius, temperatureK, position = [0, 0, 0], nearRadii = 3.5, farRadii = 16, lensFlare = true }: Props) {
+export function StarFlare({ radius, temperatureK, position = [0, 0, 0], nearRadii = 3.5, farRadii = 16, lensFlare = true, streamers = 1, flares = 1 }: Props) {
   const quad = useRef<THREE.Mesh>(null);
   const extent = 4.5;
   const uniforms = useMemo(() => {
@@ -116,10 +122,12 @@ export function StarFlare({ radius, temperatureK, position = [0, 0, 0], nearRadi
       uTime: { value: 0 },
       uNear: { value: 0 },
       uExtent: { value: extent },
+      uStreamers: { value: streamers },
+      uFlares: { value: flares },
       uColor: { value: base.multiplyScalar(1.0) },
       uHot: { value: hot.multiplyScalar(1.2) },
     };
-  }, [temperatureK]);
+  }, [temperatureK, streamers, flares]);
 
   const center = useRef(new THREE.Vector3());
   const mat = useRef<THREE.ShaderMaterial>(null);

@@ -47,7 +47,7 @@ export function Sun({ realistic = false }: { realistic?: boolean }) {
     if (hazeMat.current) hazeMat.current.opacity = 0.08 * (1 - 0.7 * sim.topBlend);
     if (mesh.current) mesh.current.rotation.y = spinAngle(SUN_ROTATION_HOURS, 0.1);
     if (corona.current) {
-      const s = SUN_RADIUS * (realistic ? 2.6 : 7.5 - 2.5 * sim.topBlend) * (1 + Math.sin(t * 0.7) * 0.015 + Math.sin(t * 1.9) * 0.01);
+      const s = SUN_RADIUS * (realistic ? 1.5 : 7.5 - 2.5 * sim.topBlend) * (1 + Math.sin(t * 0.7) * 0.015 + Math.sin(t * 1.9) * 0.01);
       corona.current.scale.set(s, s, 1);
     }
   });
@@ -67,13 +67,13 @@ export function Sun({ realistic = false }: { realistic?: boolean }) {
       >
         <sphereGeometry args={[SUN_RADIUS, 96, 64]} />
         {/* explorer: bright enough to bloom a little, but the granulation stays visible; splash: blown-out cinematic */}
-        <meshBasicMaterial map={tex} color={realistic ? new THREE.Color(4.6, 4.2, 3.7) : new THREE.Color(12, 10, 9)} toneMapped={false} />
+        <meshBasicMaterial map={tex} color={realistic ? new THREE.Color(1.55, 1.45, 1.3) : new THREE.Color(12, 10, 9)} toneMapped={false} />
       </mesh>
       <sprite ref={corona} position={[0, SUN_Y, 0]} raycast={noRaycast}>
-        <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={realistic ? new THREE.Color(1.7, 1.55, 1.3) : new THREE.Color(2.6, 1.7, 1.0)} />
+        <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={realistic ? new THREE.Color(0.5, 0.42, 0.3) : new THREE.Color(2.6, 1.7, 1.0)} />
       </sprite>
       {/* living corona: streamers, erupting prominences and a lens flare, stronger as the camera nears */}
-      <StarFlare radius={SUN_RADIUS} temperatureK={5772} position={[0, SUN_Y, 0]} />
+      <StarFlare radius={SUN_RADIUS} temperatureK={5772} position={[0, SUN_Y, 0]} streamers={realistic ? 0 : 1} flares={realistic ? 0.45 : 1} lensFlare={!realistic} />
       {/* wide warm haze that lights up the dust around the Sun */}
       {!realistic && (
         <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]} raycast={noRaycast}>

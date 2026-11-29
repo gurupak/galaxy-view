@@ -24,6 +24,9 @@ interface Data {
 }
 
 // dwarf planets and the biggest asteroids get their own sphere and a label
+const DWARF_PLANETS = new Set(["Ceres", "Pluto", "Eris", "Haumea", "Makemake"]);
+const KIND_LABEL = (o: { name: string; cls: string }) =>
+  DWARF_PLANETS.has(o.name) ? "dwarf planet" : o.cls === "TNO" ? "beyond Neptune" : "asteroid";
 const NAMED = new Set(["Ceres", "Vesta", "Pallas", "Hygiea", "Pluto", "Eris", "Haumea", "Makemake", "Gonggong", "Quaoar", "Sedna", "Orcus"]);
 const DEG = Math.PI / 180;
 const J2000_JD = 2451545.0;
@@ -146,8 +149,13 @@ export function SmallBodies() {
           </mesh>
           {o.name === "Pluto" && <MoonSystem parent="pluto" parentRadius={o.size * 1.4} planetIndex={null} />}
           {showLabels && !uiHidden && (
-            <Html position={[0, o.size * 1.4 + 0.5, 0]} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
-              <div className="whitespace-nowrap text-[10px] font-medium tracking-wide text-white/55">{o.name}</div>
+            // a dot marks the body's exact spot (the body itself is too small to see when zoomed out), name beside it
+            <Html position={[0, 0, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+              <div className="flex -translate-x-[3px] -translate-y-1/2 items-center gap-1.5 whitespace-nowrap text-[10px] font-medium tracking-wide text-white/60">
+                <span className="size-1.5 rounded-full border border-white/70" />
+                {o.name}
+                <span className="text-white/30">{KIND_LABEL(o)}</span>
+              </div>
             </Html>
           )}
         </group>
