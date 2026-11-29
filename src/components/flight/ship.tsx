@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { radialGlowTexture } from "@/lib/textures";
@@ -77,6 +78,65 @@ function plate(points: [number, number][], thickness: number): THREE.BufferGeome
   return g;
 }
 
+/** Box-projected UVs in metres / tile size, so the hull texture keeps one real-world scale on every part. */
+const TILE_M = 6;
+function boxUV(geo: THREE.BufferGeometry, tile = TILE_M): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const pos = g.attributes.position;
+  const uv = new Float32Array(pos.count * 2);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    n.subVectors(c, b).cross(new THREE.Vector3().subVectors(a, b));
+    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+    for (let k = 0; k < 3; k++) {
+      const v = k === 0 ? a : k === 1 ? b : c;
+      // project on the plane the face mostly looks at; panels run along the ship's length (z)
+      const [u, w] = ax >= ay && ax >= az ? [v.z, v.y] : ay >= az ? [v.x, v.z] : [v.x, v.y];
+      uv[(i + k) * 2] = u / tile;
+      uv[(i + k) * 2 + 1] = w / tile;
+    }
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+const HULL_MAPS = ["/textures/ship/hull-albedo.webp", "/textures/ship/hull-normal.webp", "/textures/ship/hull-orm.webp"];
+
+type PlateSpec = { pos: [number, number, number]; size: [number, number, number]; rot?: [number, number, number]; kind?: "armour" | "dark" };
+// layered armour plates, intakes, thruster ports and the canopy frame (metres)
+const DETAILS: PlateSpec[] = [
+  { pos: [3.5, 3.45, 2], size: [2.4, 0.18, 7], rot: [0, 0, -0.16] },
+  { pos: [-3.5, 3.45, 2], size: [2.4, 0.18, 7], rot: [0, 0, 0.16] },
+  { pos: [3.0, 2.95, -8], size: [1.9, 0.16, 5], rot: [0, 0, -0.2] },
+  { pos: [-3.0, 2.95, -8], size: [1.9, 0.16, 5], rot: [0, 0, 0.2] },
+  { pos: [3.8, 3.2, 13], size: [2.2, 0.2, 5], rot: [0, 0, -0.12] },
+  { pos: [-3.8, 3.2, 13], size: [2.2, 0.2, 5], rot: [0, 0, 0.12] },
+  { pos: [11, 0.48, 12], size: [3.2, 0.14, 4.5], rot: [0, 0.1, 0] },
+  { pos: [-11, 0.48, 12], size: [3.2, 0.14, 4.5], rot: [0, -0.1, 0] },
+  { pos: [9.5, 0.47, 3], size: [2.2, 0.12, 3.2], rot: [0, 0.5, 0] },
+  { pos: [-9.5, 0.47, 3], size: [2.2, 0.12, 3.2], rot: [0, -0.5, 0] },
+  { pos: [0, 4.75, 9], size: [1.4, 0.3, 4] },
+  { pos: [0, 4.5, 1], size: [1.0, 0.25, 3] },
+  // ventral keel and belly plates
+  { pos: [0, -1.95, 4], size: [1.6, 0.3, 18], kind: "dark" },
+  { pos: [2.6, -1.55, 8], size: [2.2, 0.2, 8], rot: [0, 0, 0.35] },
+  { pos: [-2.6, -1.55, 8], size: [2.2, 0.2, 8], rot: [0, 0, -0.35] },
+  // side air/coolant intakes ahead of the engine pods
+  { pos: [6.4, 0.5, 5], size: [1.1, 1.7, 4.4], kind: "dark" },
+  { pos: [-6.4, 0.5, 5], size: [1.1, 1.7, 4.4], kind: "dark" },
+  // canopy ridge frame
+  { pos: [0, 3.66, -10], size: [0.22, 0.14, 5.2], rot: [0.14, 0, 0], kind: "dark" },
+];
+// manoeuvring thruster ports (dark boxes with a recessed nozzle face)
+const RCS: [number, number, number][] = [
+  [2.4, 0.4, -14], [-2.4, 0.4, -14], [5.2, 0.5, -4], [-5.2, 0.5, -4],
+  [14.8, 0.5, 16], [-14.8, 0.5, 16], [6.6, 0.6, 19], [-6.6, 0.6, 19],
+];
+
 function useShipParts() {
   return useMemo(() => {
     const hull = loft([
@@ -107,8 +167,13 @@ function useShipParts() {
     const wingR = prism([[7, -2], [16, 13], [16.5, 18], [7, 18]], -0.35, 0.4);
     const wingL = prism([[-7, -2], [-7, 18], [-16.5, 18], [-16, 13]], -0.35, 0.4);
     const fin = plate([[15, 3.4], [21, 3.4], [22.5, 8], [20, 8]], 0.45);
-    const panel = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
-    return { hull, spine, canopy, pod, wingR, wingL, fin, panel };
+    const details = DETAILS.map((d) => ({ ...d, geo: boxUV(new THREE.BoxGeometry(...d.size)) }));
+    const rcs = new THREE.BoxGeometry(0.7, 0.45, 0.7);
+    const intakeMouth = new THREE.PlaneGeometry(0.8, 1.4);
+    return {
+      hull: boxUV(hull), spine: boxUV(spine), canopy, pod: boxUV(pod),
+      wingR: boxUV(wingR), wingL: boxUV(wingL), fin: boxUV(fin), details, rcs, intakeMouth,
+    };
   }, []);
 }
 
@@ -131,24 +196,38 @@ export function Ship({ group }: { group?: React.RefObject<THREE.Group | null> })
   }, [gl]);
   useEffect(() => () => env.dispose(), [env]);
 
+  // baked hull maps (scripts/bake-ship-textures.mts): armour plates, seams, rivets, vents, wear, grime
+  const [albedo, normal, orm] = useTexture(HULL_MAPS, (ts) => {
+    const list = [ts].flat();
+    list.forEach((t, i) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      if (i === 0) t.colorSpace = THREE.SRGBColorSpace; // albedo; normal and ORM stay linear data
+      t.needsUpdate = true;
+    });
+  });
   const mats = useMemo(() => {
+    const plated = (color: string) =>
+      new THREE.MeshStandardMaterial({
+        color, map: albedo, normalMap: normal, normalScale: new THREE.Vector2(1.2, 1.2),
+        roughnessMap: orm, metalnessMap: orm, aoMap: orm, roughness: 1, metalness: 1,
+        flatShading: true, envMap: env, envMapIntensity: 0.4, emissive: "#07080a", side: THREE.DoubleSide,
+      });
     const metal = (color: string, rough: number, metalness: number) =>
-      new THREE.MeshStandardMaterial({ color, roughness: rough, metalness, flatShading: true, envMap: env, envMapIntensity: 0.35, emissive: "#0b0d11", side: THREE.DoubleSide });
+      new THREE.MeshStandardMaterial({ color, roughness: rough, metalness, flatShading: true, envMap: env, envMapIntensity: 0.35, emissive: "#07080a" });
     return {
-      hull: metal("#35383d", 0.55, 0.72),
-      armour: metal("#4b4f57", 0.45, 0.7),
-      dark: metal("#202226", 0.6, 0.6),
+      hull: plated("#6c7178"),
+      armour: plated("#8c929b"),
+      dark: plated("#5a5e65"),
+      plain: metal("#26282c", 0.55, 0.65),
+      black: new THREE.MeshBasicMaterial({ color: "#030304" }),
       glass: new THREE.MeshStandardMaterial({ color: "#081018", roughness: 0.08, metalness: 0.9, envMap: env, envMapIntensity: 1.2, emissive: "#0c3550", emissiveIntensity: 0.6, flatShading: true }),
       strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 1.6, 3.2), toneMapped: false }),
       amber: new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.6, 0.4), toneMapped: false }),
       core: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.45, 1.5, 2.6), toneMapped: false }),
     };
-  }, [env]);
+  }, [env, albedo, normal, orm]);
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
-
-  const P = (pos: [number, number, number], size: [number, number, number], rotZ = 0, rotY = 0) => (
-    <mesh geometry={parts.panel} material={mats.armour} position={pos} scale={size} rotation={[0, rotY, rotZ]} />
-  );
   const lead = Math.atan2(9, 15);
 
   return (
@@ -164,13 +243,13 @@ export function Ship({ group }: { group?: React.RefObject<THREE.Group | null> })
       {nozzles.slice(0, 2).map((n) => (
         <mesh key={n.x} geometry={parts.pod} material={mats.dark} position={[n.x, n.y, 0]} />
       ))}
-      <mesh material={mats.dark} position={[0, 1.6, 21]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh material={mats.plain} position={[0, 1.6, 21]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[1.25, 1.4, 4.4, 6]} />
       </mesh>
       {/* hexagonal nozzles with glowing throats */}
       {nozzles.map((n) => (
         <group key={`nz${n.x}`} position={[n.x, n.y, 23.4]}>
-          <mesh material={mats.dark} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh material={mats.plain} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[n.r, n.r * 1.12, 1.0, 6, 1, true]} />
           </mesh>
           <mesh material={mats.core} position={[0, 0, -0.2]}>
@@ -181,32 +260,39 @@ export function Ship({ group }: { group?: React.RefObject<THREE.Group | null> })
       {/* under-wing sensor pods */}
       {[-16.2, 16.2].map((x) => (
         <group key={`wp${x}`} position={[x, -0.75, 11]}>
-          <mesh material={mats.dark} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh material={mats.plain} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.7, 0.7, 13, 8]} />
           </mesh>
-          <mesh material={mats.dark} position={[0, 0, -7.2]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh material={mats.plain} position={[0, 0, -7.2]} rotation={[-Math.PI / 2, 0, 0]}>
             <coneGeometry args={[0.7, 1.6, 8]} />
           </mesh>
         </group>
       ))}
-      {/* layered armour plates */}
-      {P([3.5, 3.45, 2], [2.4, 0.18, 7], -0.16)}
-      {P([-3.5, 3.45, 2], [2.4, 0.18, 7], 0.16)}
-      {P([3.0, 2.95, -8], [1.9, 0.16, 5], -0.2)}
-      {P([-3.0, 2.95, -8], [1.9, 0.16, 5], 0.2)}
-      {P([3.8, 3.2, 13], [2.2, 0.2, 5], -0.12)}
-      {P([-3.8, 3.2, 13], [2.2, 0.2, 5], 0.12)}
-      {P([11, 0.48, 12], [3.2, 0.14, 4.5], 0, 0.1)}
-      {P([-11, 0.48, 12], [3.2, 0.14, 4.5], 0, -0.1)}
-      {P([0, 4.75, 9], [1.4, 0.3, 4])}
+      {/* layered armour plates, belly keel, intakes, canopy frame */}
+      {parts.details.map((d, i) => (
+        <mesh key={`p${i}`} geometry={d.geo} material={d.kind === "dark" ? mats.dark : mats.armour} position={d.pos} rotation={d.rot ?? [0, 0, 0]} />
+      ))}
+      {/* intake mouths: black openings facing forward */}
+      {[6.4, -6.4].map((x) => (
+        <mesh key={`im${x}`} geometry={parts.intakeMouth} material={mats.black} position={[x, 0.5, 2.79]} rotation={[0, Math.PI, 0]} />
+      ))}
+      {/* manoeuvring thruster ports */}
+      {RCS.map((p, i) => (
+        <group key={`r${i}`} position={p}>
+          <mesh geometry={parts.rcs} material={mats.plain} />
+          <mesh material={mats.black} position={[p[0] > 0 ? 0.36 : -0.36, 0, 0]} rotation={[0, p[0] > 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+            <planeGeometry args={[0.45, 0.28]} />
+          </mesh>
+        </group>
+      ))}
       {/* sensor domes and mast */}
       {[-2.5, 2.5].map((x) => (
-        <mesh key={`d${x}`} material={mats.armour} position={[x, 3.9, 9.5]}>
+        <mesh key={`d${x}`} material={mats.plain} position={[x, 3.9, 9.5]}>
           <sphereGeometry args={[0.9, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
         </mesh>
       ))}
       {[[0.45, 2.4, 4.5], [-0.35, 1.8, 5.2], [0.05, 3.0, 6]].map(([x, h, z]) => (
-        <mesh key={`m${z}`} material={mats.dark} position={[x, 4.7 + h / 2, z]}>
+        <mesh key={`m${z}`} material={mats.plain} position={[x, 4.7 + h / 2, z]}>
           <cylinderGeometry args={[0.07, 0.09, h, 5]} />
         </mesh>
       ))}
@@ -238,8 +324,11 @@ const flameVertex = /* glsl */ `
   void main() {
     vAlong = position.z; // 0 at the nozzle, 1 at the tip (geometry is unit length)
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vec3 n = normalize(normalMatrix * normal);
-    vEdge = abs(dot(n, normalize(-mv.xyz))); // 1 facing the camera, 0 at the silhouette
+    vec3 n = normalMatrix * normal;
+    float nl = length(n);
+    vec3 toCam = -mv.xyz;
+    float cl = length(toCam);
+    vEdge = (nl > 1e-6 && cl > 1e-6) ? abs(dot(n / nl, toCam / cl)) : 0.0; // 1 facing the camera, 0 at the silhouette
     gl_Position = projectionMatrix * mv;
     #include <logdepthbuf_vertex>
   }
@@ -256,14 +345,18 @@ const flameFragment = /* glsl */ `
   varying float vEdge;
   void main() {
     #include <logdepthbuf_fragment>
-    float a = vAlong;
+    // clamp everything that feeds pow(): interpolation can step a hair past 1.0, and pow() of a negative
+    // number is NaN on real GPUs; one NaN pixel, spread by bloom, blacks out the whole screen
+    float a = clamp(vAlong, 0.0, 1.0);
+    float edge = clamp(vEdge, 0.0, 1.0);
     vec3 col = mix(uCore, uMid, smoothstep(0.0, 0.35, a));
     col = mix(col, uEdge, smoothstep(0.35, 1.0, a));
     // shock diamonds: bright bands that appear with power
-    float bands = pow(0.5 + 0.5 * cos(a * 38.0 - uTime * 2.0), 6.0) * uDiamonds * (1.0 - a);
+    float bands = pow(max(0.5 + 0.5 * cos(a * 38.0 - uTime * 2.0), 0.0), 6.0) * uDiamonds * (1.0 - a);
     float flicker = 0.88 + 0.12 * sin(uTime * 47.0 + a * 23.0) * sin(uTime * 31.0);
-    float alpha = pow(1.0 - a, 1.6) * pow(vEdge, 1.4) * flicker * uPower;
-    gl_FragColor = vec4(col * (alpha + bands * 0.6), 1.0);
+    float alpha = pow(max(1.0 - a, 0.0), 1.6) * pow(edge, 1.4) * flicker * max(uPower, 0.0);
+    vec3 outCol = col * max(alpha + bands * 0.6, 0.0);
+    gl_FragColor = vec4(clamp(outCol, 0.0, 16.0), 1.0);
   }
 `;
 
