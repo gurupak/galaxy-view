@@ -54,6 +54,10 @@ const MOON_LABEL_KM = 4e6; // show moon markers only when this close to them (or
 const el: Record<string, HTMLElement | null> = {};
 const set = (k: string) => (n: HTMLElement | null) => void (el[k] = n);
 const markers: (HTMLDivElement | null)[] = [];
+const placed: { x: number; y: number }[] = [];
+const LABEL_ORDER = FLIGHT_BODIES.map((b, i) => ({ i, moon: b.kind === "moon" ? 1 : 0 }))
+  .sort((a, b) => a.moon - b.moon || a.i - b.i)
+  .map((o) => o.i);
 
 const v = new THREE.Vector3();
 const fwd = new THREE.Vector3();
@@ -91,26 +95,37 @@ export function FlightHud() {
       // --- screen-space markers (every frame)
       if (cam) {
         cam.getWorldDirection(fwd);
-        FLIGHT_BODIES.forEach((b, i) => {
+        // the target is placed first, then the Sun and planets, then moons; a label that would land
+        // on top of one already placed is hidden (from far away a planet and its moons share a pixel)
+        placed.length = 0;
+        placeMarker(st.target, true);
+        for (const i of LABEL_ORDER) if (i !== st.target) placeMarker(i, false);
+        const c = cam;
+        function placeMarker(i: number, isTarget: boolean) {
+          const b = FLIGHT_BODIES[i];
           const m = markers[i];
           if (!m) return;
           v.copy(bodyPositions[i]).sub(s.pos);
           const dist = v.length();
-          const isTarget = i === st.target;
           const show = isTarget || b.kind !== "moon" || dist < MOON_LABEL_KM;
-          v.multiplyScalar(1000).sub(cam.position);
+          v.multiplyScalar(1000).sub(c.position);
           const ahead = v.dot(fwd) > 0;
           if (!show) {
             m.style.display = "none";
             return;
           }
-          v.project(cam);
+          v.project(c);
           let x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
           const on = ahead && x > 0 && x < W && y > 0 && y < H;
           if (!on && !isTarget) {
             m.style.display = "none";
             return;
           }
+          if (on && !isTarget && placed.some((p) => Math.abs(p.x - x) < 110 && Math.abs(p.y - y) < 34)) {
+            m.style.display = "none";
+            return;
+          }
+          placed.push({ x, y });
           let edge = false;
           if (!on) {
             // off-screen target: pin an arrow to the screen edge, pointing toward it
@@ -127,7 +142,7 @@ export function FlightHud() {
           m.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
           const d = m.querySelector<HTMLElement>("[data-d]");
           if (d && now - lastText > 120) d.textContent = formatKm(Math.max(0, dist - b.radiusKm));
-        });
+        }
         // prograde marker: where we're actually heading
         const pro = E.pro;
         const sp = s.vel.length();
