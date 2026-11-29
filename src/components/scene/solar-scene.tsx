@@ -9,6 +9,8 @@ import { Sun } from "./sun";
 import { Planets } from "./planets";
 import { DebrisDisc } from "./debris-disc";
 import { Sky } from "./sky";
+import { StarField } from "./real-sky/star-field";
+import { SkyLabels } from "./real-sky/sky-labels";
 import { SmallBodies } from "./small-bodies";
 import { Orbits } from "./orbits";
 import { CameraRig, OPENING } from "./camera-rig";
@@ -48,6 +50,9 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
       {splash && <hemisphereLight args={["#2a2f40", "#1a120a", 0.12]} />}
       <Suspense fallback={null}>
       <Sky />
+      {/* explorer only: catalogue stars, galactic centre, nearby galaxies, clickable labels */}
+      {!splash && <StarField />}
+      {!splash && <SkyLabels />}
       <Sun realistic={!splash} />
       <Planets />
       {/* the dusty disc is an artistic look for the splash only; the live explorer shows real space */}

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { Overlay } from "./overlay";
+import { SkyCard } from "./sky-card";
 import { LoadingScreen } from "./scene/loading-screen";
 import { goToNow, viewStore } from "@/lib/store";
 
@@ -17,6 +18,7 @@ export function SolarSystemView({ member = false }: { member?: boolean }) {
     <main className="relative h-dvh w-full overflow-hidden bg-[#030407]">
       <SolarScene />
       <LoadingScreen />
+      <SkyCard />
       <Overlay member={member} />
     </main>
   );

@@ -36,6 +36,7 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
       [["Esc"], "Stop following"],
       [["R"], "Back to the opening view"],
       [["T"], "View from above"],
+      [["L"], "Sky labels: stars, galaxies, black hole"],
     ],
   },
   {
@@ -84,7 +85,7 @@ function HelpDialog() {
         <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-white/40">
           Planet, Moon, Sun and sky imagery:{" "}
           <a className="underline underline-offset-2 hover:text-white/70" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a> (CC BY 4.0).
-          Planet positions: NASA/JPL approximate orbital elements. Asteroids and Kuiper belt objects: NASA/JPL Small-Body Database.
+          Planet positions: NASA/JPL approximate orbital elements. Asteroids and Kuiper belt objects: NASA/JPL Small-Body Database. Stars: <a className="underline underline-offset-2 hover:text-white/70" href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noreferrer">HYG database</a> v4.0 (CC BY-SA 4.0), 15,600 stars to magnitude 7 at their real positions.
           Distances are compressed so everything fits; directions, motion and timing are real. The dust disc is artistic.
         </p>
       </DialogContent>
