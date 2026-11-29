@@ -3,7 +3,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { radialGlowTexture, sunTexture } from "@/lib/textures";
+import { useTexture } from "@react-three/drei";
+import { TEX, prepColorTexture, radialGlowTexture } from "@/lib/textures";
 import { SUN_RADIUS } from "@/lib/solar-data";
 import { sim, viewStore } from "@/lib/store";
 
@@ -13,7 +14,7 @@ export const LIGHT_Y = 9; // light sits above the Sun so shadows are long but fi
 export function Sun() {
   const mesh = useRef<THREE.Mesh>(null);
   const corona = useRef<THREE.Sprite>(null);
-  const tex = useMemo(() => sunTexture(), []);
+  const tex = prepColorTexture(useTexture(TEX.sun));
   const glow = useMemo(
     () =>
       radialGlowTexture([

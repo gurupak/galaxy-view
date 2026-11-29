@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { PLANETS, angularVelocity, type PlanetDef } from "@/lib/solar-data";
-import { planetTexture, polarRingGeometry, ringTexture } from "@/lib/textures";
+import { TEX, pixelsToTexture, polarRingGeometry, prepColorTexture } from "@/lib/textures";
+import { genRing } from "@/lib/texture-gen";
 import { sim, useView, viewStore } from "@/lib/store";
 
 export const planetHeight = (p: PlanetDef) => p.radius + 0.18;
@@ -15,7 +16,7 @@ export function planetAngle(p: PlanetDef, t: number) {
 }
 
 function Moons({ def }: { def: PlanetDef }) {
-  const map = useMemo(() => planetTexture("rocky", ["#6f6a66", "#9c9690", "#c9c4bd"], 99), []);
+  const map = prepColorTexture(useTexture(TEX.moon));
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(() => {
     def.moons?.forEach((m, i) => {
@@ -52,12 +53,12 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
   const focused = useView((s) => s.focus === index);
   const uiHidden = useView((s) => s.uiHidden);
 
-  const map = useMemo(() => planetTexture(def.kind, def.palette, index + 1), [def, index]);
+  const map = prepColorTexture(useTexture(TEX.planet(def.key)));
   const ring = useMemo(() => {
     if (!def.ring) return null;
     return {
       geo: polarRingGeometry(def.radius * def.ring.inner, def.radius * def.ring.outer, 192, 1, true),
-      map: ringTexture(def.ring.palette, 40 + index),
+      map: pixelsToTexture(genRing(def.ring.palette, 40 + index)),
     };
   }, [def, index]);
 

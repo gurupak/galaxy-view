@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import * as THREE from "three";
-import { dotTexture, milkyWayTexture, rng } from "@/lib/textures";
+import { useTexture } from "@react-three/drei";
+import { TEX, dotTexture, prepColorTexture, rng } from "@/lib/textures";
 
 const R = 1400;
 const TINTS = ["#ffffff", "#dfe8ff", "#fff1dc", "#ffd9b0", "#cfdcff"].map((c) => new THREE.Color(c));
@@ -38,7 +39,7 @@ const SKY_QUAT = (() => {
 
 /** Distant sky: Milky Way band (texture) + three layers of point stars. */
 export function Sky() {
-  const tex = useMemo(() => milkyWayTexture(), []);
+  const tex = prepColorTexture(useTexture(TEX.milkyWay));
   const dot = useMemo(() => dotTexture(), []);
   const layers = useMemo(
     () => [
