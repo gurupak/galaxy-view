@@ -38,7 +38,6 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
       camera={{ fov: 42, near: 0.1, far: 2000, position: OPENING.position.toArray() }}
-      onPointerMissed={() => viewStore.get().focus !== null && viewStore.set({ focus: null })}
       style={mode === "splash" ? { pointerEvents: "none" } : undefined}
     >
       <color attach="background" args={["#030407"]} />

@@ -5,9 +5,11 @@ import { useFrame } from "@react-three/fiber";
 import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { PLANETS, type PlanetDef } from "@/lib/solar-data";
-import { moonAngle, planetHeight, planetPosition, spinAngle } from "@/lib/motion";
+import { planetHeight, planetPosition, spinAngle } from "@/lib/motion";
+import { poleFromMoons } from "@/lib/moons";
+import { MoonSystem } from "./moons";
 import { TEX, polarRingGeometry, prepColorTexture } from "@/lib/textures";
-import { sim, useView, viewStore } from "@/lib/store";
+import { CLICK_SLOP, sim, useView, viewStore } from "@/lib/store";
 
 export { planetHeight };
 
@@ -22,37 +24,6 @@ function EarthClouds({ radius }: { radius: number }) {
   );
 }
 
-function Moons({ def }: { def: PlanetDef }) {
-  const map = prepColorTexture(useTexture(TEX.moon));
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(() => {
-    def.moons?.forEach((m, i) => {
-      const mesh = refs.current[i];
-      if (!mesh) return;
-      const a = moonAngle(m);
-      mesh.position.set(Math.cos(a) * m.dist, Math.sin(a) * m.dist * 0.08, -Math.sin(a) * m.dist);
-    });
-  });
-  if (!def.moons) return null;
-  return (
-    <>
-      {def.moons.map((m, i) => (
-        <mesh
-          key={m.name}
-          ref={(r) => {
-            refs.current[i] = r;
-          }}
-          castShadow
-          receiveShadow
-        >
-          <sphereGeometry args={[m.radius, 24, 16]} />
-          <meshStandardMaterial map={map} roughness={1} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.04} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
 function Planet({ def, index }: { def: PlanetDef; index: number }) {
   const group = useRef<THREE.Group>(null);
   const body = useRef<THREE.Mesh>(null);
@@ -61,6 +32,12 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
   const uiHidden = useView((s) => s.uiHidden);
 
   const map = prepColorTexture(useTexture(TEX.planet(def.key)));
+  const realistic = sim.realistic;
+  // in the explorer, tilt each planet to its real pole (taken from its moons' orbit plane), so rings and moons line up
+  const pole = useMemo(() => {
+    const n = realistic ? poleFromMoons(def.key) : null;
+    return n ? new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n) : null;
+  }, [def.key, realistic]);
   const ringMap = useTexture(TEX.saturnRing);
   const ring = useMemo(() => {
     if (!def.ring) return null;
@@ -86,22 +63,26 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
   });
 
   return (
-    <group ref={group}>
-      <group rotation={[0, 0, def.tilt]}>
-        <mesh
-          ref={body}
-          castShadow
-          receiveShadow
-          onClick={(e) => {
-            e.stopPropagation();
-            viewStore.set({ focus: index });
-          }}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHover(true);
-          }}
-          onPointerOut={() => setHover(false)}
-        >
+    <group
+      ref={group}
+      onClick={(e) => {
+        if (e.delta > CLICK_SLOP) return; // the pointer was dragged to orbit, not clicked
+        e.stopPropagation();
+        viewStore.set({ focus: index });
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHover(true);
+      }}
+      onPointerOut={() => setHover(false)}
+    >
+      {/* invisible, larger hit target so small or distant planets are easy to click */}
+      <mesh>
+        <sphereGeometry args={[Math.max(def.radius * 1.25, 0.45), 16, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+      </mesh>
+      <group rotation={pole ? undefined : [0, 0, def.tilt]} quaternion={pole ?? undefined}>
+        <mesh ref={body} castShadow receiveShadow>
           <sphereGeometry args={[def.radius, 64, 48]} />
           <meshStandardMaterial map={map} roughness={0.92} metalness={0} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.05} />
           {def.key === "earth" && <EarthClouds radius={def.radius} />}
@@ -112,7 +93,7 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
           </mesh>
         )}
       </group>
-      <Moons def={def} />
+      <MoonSystem parent={def.key} parentRadius={def.radius} ringOuter={def.ring?.outer} planetIndex={index} />
       {(hover || focused) && !uiHidden && (
         <Html position={[0, def.radius + 0.5, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <div className="whitespace-nowrap rounded-full border border-white/15 bg-black/50 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-white/90 backdrop-blur">

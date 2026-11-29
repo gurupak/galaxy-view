@@ -29,8 +29,8 @@ export function SimClockReadout({ onNow }: { onNow: () => void }) {
   return (
     <div className="pointer-events-auto absolute bottom-[4.25rem] right-4 flex items-center gap-3 rounded-full border border-white/10 bg-black/35 py-1 pl-4 pr-1 backdrop-blur-md sm:bottom-[4.75rem] sm:right-8">
       <div className="text-right font-mono text-[11px] leading-tight tabular-nums">
-        <div className="text-white/85">{DATE_FMT.format(d)}</div>
-        <div className="text-white/50">{TIME_FMT.format(d)}</div>
+        <div className="text-white/85" suppressHydrationWarning>{DATE_FMT.format(d)}</div>
+        <div className="text-white/50" suppressHydrationWarning>{TIME_FMT.format(d)}</div>
       </div>
       {live ? (
         <span className="flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-emerald-300">

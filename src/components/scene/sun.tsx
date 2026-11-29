@@ -7,7 +7,9 @@ import { useTexture } from "@react-three/drei";
 import { TEX, prepColorTexture, radialGlowTexture } from "@/lib/textures";
 import { SUN_RADIUS, SUN_ROTATION_HOURS } from "@/lib/solar-data";
 import { spinAngle } from "@/lib/motion";
-import { sim, viewStore } from "@/lib/store";
+import { CLICK_SLOP, sim, viewStore } from "@/lib/store";
+
+const noRaycast = () => null;
 
 export const SUN_Y = 1;
 export const LIGHT_Y = 9; // light sits above the Sun so shadows are long but finite (artistic cheat)
@@ -49,21 +51,26 @@ export function Sun() {
   });
 
   return (
-    <group
-      onClick={(e) => {
-        e.stopPropagation();
-        viewStore.set({ focus: -1 });
-      }}
-    >
-      <mesh ref={mesh} position={[0, SUN_Y, 0]} userData={{ body: -1 }}>
+    <group>
+      {/* only the Sun's sphere is clickable: the glow sprites are huge and would swallow clicks meant for empty space or planets */}
+      <mesh
+        ref={mesh}
+        position={[0, SUN_Y, 0]}
+        userData={{ body: -1 }}
+        onClick={(e) => {
+          if (e.delta > CLICK_SLOP) return; // the pointer was dragged to orbit, not clicked
+          e.stopPropagation();
+          viewStore.set({ focus: -1 });
+        }}
+      >
         <sphereGeometry args={[SUN_RADIUS, 96, 64]} />
         <meshBasicMaterial map={tex} color={new THREE.Color(12, 10, 9)} toneMapped={false} />
       </mesh>
-      <sprite ref={corona} position={[0, SUN_Y, 0]}>
+      <sprite ref={corona} position={[0, SUN_Y, 0]} raycast={noRaycast}>
         <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={new THREE.Color(2.6, 1.7, 1.0)} />
       </sprite>
       {/* wide warm haze that lights up the dust around the Sun */}
-      <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]}>
+      <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]} raycast={noRaycast}>
         <spriteMaterial ref={hazeMat} map={haze} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.08} />
       </sprite>
       <pointLight

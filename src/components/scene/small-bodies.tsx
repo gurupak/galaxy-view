@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
+import { MoonSystem } from "./moons";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -142,6 +143,7 @@ export function SmallBodies() {
             <sphereGeometry args={[o.size * 1.4, 20, 14]} />
             <meshStandardMaterial color={o.cls === "TNO" ? "#c9b8a8" : "#a8a097"} roughness={1} />
           </mesh>
+          {o.name === "Pluto" && <MoonSystem parent="pluto" parentRadius={o.size * 1.4} planetIndex={null} />}
           {showLabels && !uiHidden && (
             <Html position={[0, o.size * 1.4 + 0.5, 0]} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
               <div className="whitespace-nowrap text-[10px] font-medium tracking-wide text-white/55">{o.name}</div>
