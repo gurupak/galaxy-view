@@ -8,10 +8,14 @@ import { LoadingScreen } from "./scene/loading-screen";
 import { CosmicOverlay } from "./cosmos/cosmic-overlay";
 import { cosmosStore, useCosmos } from "@/lib/cosmos";
 import { goToNow, viewStore } from "@/lib/store";
+import { leaveFlight, useFlight } from "@/lib/flight/store";
 import { cn } from "@/lib/utils";
 
 const SolarScene = dynamic(() => import("./scene/solar-scene"), { ssr: false });
 const CosmicScene = dynamic(() => import("./cosmos/cosmic-scene"), { ssr: false });
+// flight mode's code only downloads the first time someone presses Fly
+const FlightScene = dynamic(() => import("./flight/flight-scene"), { ssr: false });
+const FlightHud = dynamic(() => import("./flight/flight-hud").then((m) => m.FlightHud), { ssr: false });
 
 const FADE_MS = 1100;
 
@@ -25,6 +29,7 @@ export function SolarSystemView({ member = false }: { member?: boolean }) {
     viewStore.set({ uiHidden: false, focus: null });
     cosmosStore.set({ mode: "solar" });
     goToNow(); // the explorer always opens on the real current moment
+    return () => leaveFlight();
   }, []);
 
   // cross-fade between the two canvases
@@ -48,6 +53,20 @@ export function SolarSystemView({ member = false }: { member?: boolean }) {
       };
     }
   }, [mode]);
+
+  const flying = useFlight((s) => s.active);
+  useEffect(() => {
+    if (!flying) goToNow(); // back from flight: the explorer resumes on the real clock
+  }, [flying]);
+
+  if (flying)
+    return (
+      <main className="relative h-dvh w-full overflow-hidden bg-[#030407]">
+        <FlightScene />
+        <FlightHud />
+        <LoadingScreen />
+      </main>
+    );
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[#030407]">
