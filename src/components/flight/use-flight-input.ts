@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { FLIGHT_BODIES, bodyPositions } from "@/lib/flight/bodies";
+import { FLIGHT_BODIES } from "@/lib/flight/bodies";
 import { TIERS, TIER_ORDER, throttleForSpeed, type ShipInput } from "@/lib/flight/physics";
 import { flight, flightStore, leaveFlight } from "@/lib/flight/store";
 
@@ -28,7 +28,7 @@ function pickBody(px: number, py: number): number {
   const fwd = cam.getWorldDirection(new THREE.Vector3());
   let best = -1, bestD = 48;
   FLIGHT_BODIES.forEach((b, i) => {
-    pv.copy(bodyPositions[i]).sub(flight.ship.pos);
+    pv.copy(flight.apparent[i]); // where it appears (aberration bends it near light speed)
     const dist = pv.length();
     pv.multiplyScalar(1000).sub(cam.position);
     if (pv.dot(fwd) <= 0) return;
@@ -84,9 +84,12 @@ export function useFlightInput() {
       else if (k === "[" || k === "]") {
         const i = TIER_ORDER.indexOf(s.tier);
         const next = TIER_ORDER[clamp(i + (k === "]" ? 1 : -1), 0, TIER_ORDER.length - 1)];
-        if (next !== s.tier) {
+        if (next !== s.tier && TIERS[next].members && !s.member) {
+          flightStore.set({ notice: "Cruise, Light and Warp unlock when you sign up (it's free)" });
+          setTimeout(() => flightStore.get().notice && flightStore.set({ notice: "" }), 3500);
+        } else if (next !== s.tier) {
           // keep the current speed: re-express it as a throttle setting in the new tier
-          if (s.assist) flight.throttle = throttleForSpeed(TIERS[next], flight.ship.vel.length());
+          if (s.assist || TIERS[next].drive !== "accel") flight.throttle = throttleForSpeed(TIERS[next], flight.ship.vel.length());
           flightStore.set({ tier: next });
         }
       } else if (k === "2") flightStore.set({ camera: "near" });
@@ -147,7 +150,8 @@ export function useFlightInput() {
     };
     const wheel = (e: WheelEvent) => {
       if (flightStore.get().paused) return;
-      flight.throttle = clamp(flight.throttle - Math.sign(e.deltaY) * 0.04, flightStore.get().assist ? 0 : -0.5, 1);
+      const fs = flightStore.get();
+      flight.throttle = clamp(flight.throttle - Math.sign(e.deltaY) * 0.04, fs.assist || TIERS[fs.tier].drive !== "accel" ? 0 : -0.5, 1);
     };
 
     window.addEventListener("keydown", down);
@@ -182,7 +186,7 @@ export function useFlightInput() {
     const key = (c: string) => (h.has(c) ? 1 : 0);
     if (s.paused) h.clear();
 
-    const minThrottle = s.assist ? 0 : -0.5;
+    const minThrottle = s.assist || TIERS[s.tier].drive !== "accel" ? 0 : -0.5;
     flight.throttle = clamp(flight.throttle + (key("KeyW") - key("KeyS")) * THROTTLE_RATE * dt, minThrottle, 1);
     flight.boost = h.has("ShiftLeft") || h.has("ShiftRight");
 

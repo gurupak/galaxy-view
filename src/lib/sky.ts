@@ -37,9 +37,14 @@ export function galToScene(lDeg: number, bDeg: number, out = new THREE.Vector3()
 }
 
 /** B-V colour index → linear RGB of the star's blackbody colour (Ballesteros 2012 + Planckian fit). */
-export function bvToRgb(bv: number): [number, number, number] {
+/** Colour index B−V → effective temperature, kelvin (Ballesteros 2012). */
+export function bvToKelvin(bv: number): number {
   const b = Math.min(2.0, Math.max(-0.4, bv));
-  const t = 4600 * (1 / (0.92 * b + 1.7) + 1 / (0.92 * b + 0.62));
+  return 4600 * (1 / (0.92 * b + 1.7) + 1 / (0.92 * b + 0.62));
+}
+
+export function bvToRgb(bv: number): [number, number, number] {
+  const t = bvToKelvin(bv);
   const k = t / 100;
   let r: number, g: number, bl: number;
   if (k <= 66) {
