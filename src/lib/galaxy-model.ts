@@ -233,15 +233,15 @@ export function buildMilkyWay() {
     rd: 2.6,
     rMin: 3.0,
     rMax: 17,
-    armStars: 170_000,
-    discStars: 150_000,
+    armStars: 110_000,
+    discStars: 60_000,
     bulgeStars: 30_000,
     bulgeSigma: 0.9,
     barStars: 38_000,
     barHalfLength: 5.0,
     barAngle: 27,
     hii: 4_500,
-    dust: 42_000,
+    dust: 30_000,
     thickness: 0.09,
   });
 }

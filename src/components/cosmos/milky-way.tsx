@@ -8,6 +8,7 @@ import { armRadius, buildMilkyWay, discPoint, MW_ARMS, sunOrbit } from "@/lib/ga
 import { DEEP_SKY, skyStore } from "@/lib/sky";
 import { CosmicLabel } from "./cosmic-label";
 import { particleGeometry, spriteMaterial, updateSprite } from "./sprites";
+import { GalaxyDisc, setDiscOpacity, useDiscMaterials, type DiscSpec } from "./galaxy-disc";
 import { cview, placeLayer, setOpacity, SUN_ORIGIN } from "./view";
 
 /*
@@ -20,7 +21,9 @@ import { cview, placeLayer, setOpacity, SUN_ORIGIN } from "./view";
 /** galactic-frame point (ly, centred on Sgr A*) → light years from the Sun, scene frame */
 const fromGC = (x: number, y: number, z = 0) => galVecToScene(x, y, z).add(GC_POS);
 
-export const milkyWayFade = (logD: number) => band(logD, 2.75, 3.85, 99, 100);
+export const milkyWayFade = (logD: number) => band(logD, 3.0, 3.95, 99, 100);
+
+const MW_DISC: DiscSpec = { arms: MW_ARMS, rd: 2.6, rMax: 16, barAngle: 27, barHalfLength: 5, bulge: 0.75, seed: 3 };
 
 export function MilkyWay() {
   const gl = useThree((s) => s.gl);
@@ -29,6 +32,7 @@ export function MilkyWay() {
   const dustGeom = useMemo(() => particleGeometry(dust), [dust]);
   const lightMat = useMemo(() => spriteMaterial("light"), []);
   const dustMat = useMemo(() => spriteMaterial("dust"), []);
+  const discMats = useDiscMaterials(MW_DISC);
   useEffect(
     () => () => {
       lightGeom.dispose();
@@ -59,8 +63,9 @@ export function MilkyWay() {
     g.quaternion.setFromRotationMatrix(GAL_MATRIX4);
     const pxScale = cview.heightPx / (2 * Math.tan((cview.fov * Math.PI) / 360));
     const pr = gl.getPixelRatio();
-    updateSprite(lightMat, pxScale, 1 / cview.D, pr, 0.026 * o);
-    updateSprite(dustMat, pxScale, 1 / cview.D, pr, 0.8 * o);
+    updateSprite(lightMat, pxScale, 1 / cview.D, pr, 0.012 * o);
+    updateSprite(dustMat, pxScale, 1 / cview.D, pr, 0.45 * o);
+    setDiscOpacity(discMats, 0.42 * o);
     setOpacity(orbit.material, 0.35 * band(cview.logD, 4.1, 4.6, 5.3, 5.7));
   });
 
@@ -90,6 +95,7 @@ export function MilkyWay() {
   return (
     <>
       <group ref={group}>
+        <GalaxyDisc spec={MW_DISC} mats={discMats} />
         <points geometry={lightGeom} material={lightMat} frustumCulled={false} renderOrder={4} />
         <points geometry={dustGeom} material={dustMat} frustumCulled={false} renderOrder={5} />
         <primitive object={orbit} />

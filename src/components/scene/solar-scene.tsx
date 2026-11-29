@@ -16,6 +16,7 @@ import { Orbits } from "./orbits";
 import { CameraRig, OPENING } from "./camera-rig";
 import { advanceSim, setRealistic } from "@/lib/store";
 import { useCosmos } from "@/lib/cosmos";
+import { WakeOnResume } from "./wake-on-resume";
 
 /** Single simulation clock; everything animates from sim.time so pause/speed are global. */
 function SimClock() {
@@ -40,6 +41,7 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
     >
       <color attach="background" args={["#030407"]} />
       {splash && <fog attach="fog" args={["#030407", 70, 190]} />}
+      <WakeOnResume asleep={asleep} />
       <SimClock />
       <ambientLight intensity={0.05} color="#8899bb" />
       {splash && <hemisphereLight args={["#2a2f40", "#1a120a", 0.12]} />}

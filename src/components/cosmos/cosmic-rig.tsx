@@ -232,8 +232,10 @@ export function CosmicRig({ member }: { member: boolean }) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
-    if (state.clock.elapsedTime - s.lastPublish > 0.1) {
-      s.lastPublish = state.clock.elapsedTime;
+    // wall clock, not state.clock: R3F resets its clock whenever frameloop changes
+    const now = performance.now() / 1000;
+    if (now - s.lastPublish > 0.1) {
+      s.lastPublish = now;
       if (Math.abs(cosmosStore.get().logD - s.logD) > 0.003) cosmosStore.set({ logD: s.logD, camFromSun: cview.camLy.length() });
     }
   }, -1);

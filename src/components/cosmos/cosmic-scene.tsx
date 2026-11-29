@@ -12,6 +12,7 @@ import { NearbyStars } from "./nearby-stars";
 import { MilkyWay } from "./milky-way";
 import { LocalGroup } from "./local-group";
 import { cview } from "./view";
+import { WakeOnResume } from "@/components/scene/wake-on-resume";
 
 /** The real sky photo only holds near the Sun: fade it as we leave the neighbourhood. */
 const skyFade = () => 1 - smooth(1.8, 3.0, cview.logD);
@@ -30,6 +31,7 @@ export default function CosmicScene({ member }: { member: boolean }) {
       camera={{ fov: 50, near: 1e-4, far: 1e4, position: [0, 0, 1] }}
     >
       <color attach="background" args={["#010103"]} />
+      <WakeOnResume asleep={mode === "solar"} />
       <CosmicRig member={member} />
       <Suspense fallback={null}>
         <Sky fade={skyFade} />
