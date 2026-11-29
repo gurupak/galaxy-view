@@ -57,7 +57,7 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
         <CameraRig mode={mode} />
       </Suspense>
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.85} luminanceSmoothing={0.2} radius={0.62} />
+        <Bloom mipmapBlur intensity={splash ? 0.95 : 0.45} luminanceThreshold={splash ? 0.85 : 1.0} luminanceSmoothing={0.2} radius={splash ? 0.62 : 0.35} />
         <Noise opacity={0.035} />
         <Vignette offset={0.25} darkness={0.75} />
       </EffectComposer>
