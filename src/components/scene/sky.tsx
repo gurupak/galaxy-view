@@ -64,7 +64,7 @@ export function Sky() {
   const map = useTexture(TEX.milkyWay);
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
-      uniforms: { map: { value: prepColorTexture(map) }, toGal: { value: SCENE_TO_GAL }, gain: { value: 2.4 } },
+      uniforms: { map: { value: prepColorTexture(map) }, toGal: { value: SCENE_TO_GAL }, gain: { value: 3.2 } },
       vertexShader: vertex,
       fragmentShader: fragment,
       side: THREE.BackSide,
