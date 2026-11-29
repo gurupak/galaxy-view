@@ -68,7 +68,7 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
         const body = s.focus === -1 ? null : sim.bodies.get(s.focus);
         const p = s.focus === -1 ? new THREE.Vector3(0, 1, 0) : body?.getWorldPosition(new THREE.Vector3());
         if (p) {
-          const dist = s.focus === -1 ? 34 : Math.max(PLANETS[s.focus].radius * 7, 3.2);
+          const dist = s.focus === -1 ? 24 : Math.max(PLANETS[s.focus].radius * 7, 3.2);
           // approach from the camera's current side, slightly above
           const dir = c.camera.position.clone().sub(p).setY(0).normalize();
           const cam = p.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, dist * 0.28, 0));

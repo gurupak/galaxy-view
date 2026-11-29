@@ -7,6 +7,7 @@ import { useTexture } from "@react-three/drei";
 import { TEX, prepColorTexture, radialGlowTexture } from "@/lib/textures";
 import { SUN_RADIUS, SUN_ROTATION_HOURS } from "@/lib/solar-data";
 import { spinAngle } from "@/lib/motion";
+import { StarFlare } from "./star-flare";
 import { CLICK_SLOP, sim, viewStore } from "@/lib/store";
 
 const noRaycast = () => null;
@@ -69,6 +70,8 @@ export function Sun() {
       <sprite ref={corona} position={[0, SUN_Y, 0]} raycast={noRaycast}>
         <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={new THREE.Color(2.6, 1.7, 1.0)} />
       </sprite>
+      {/* living corona: streamers, erupting prominences and a lens flare, stronger as the camera nears */}
+      <StarFlare radius={SUN_RADIUS} temperatureK={5772} position={[0, SUN_Y, 0]} />
       {/* wide warm haze that lights up the dust around the Sun */}
       <sprite position={[4, SUN_Y + 6, -10]} scale={[120, 60, 1]} raycast={noRaycast}>
         <spriteMaterial ref={hazeMat} map={haze} blending={THREE.AdditiveBlending} depthWrite={false} transparent opacity={0.08} />
