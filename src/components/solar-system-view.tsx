@@ -79,7 +79,7 @@ export function SolarSystemView({ member = false }: { member?: boolean }) {
       </div>
       {cosmicMounted && (
         <div
-          className={cn("absolute inset-0 transition-opacity ease-in-out", cosmicVisible ? "opacity-100" : "pointer-events-none opacity-0")}
+          className={cn("absolute inset-0 transition-opacity ease-in-out", cosmicVisible ? "opacity-100" : "pointer-events-none opacity-0", mode === "solar" && "invisible")}
           style={{ transitionDuration: `${FADE_MS}ms` }}
         >
           <CosmicScene member={member} />
