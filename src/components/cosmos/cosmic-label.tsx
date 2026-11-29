@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { band } from "@/lib/cosmos";
+import { band, cosmosStore } from "@/lib/cosmos";
 import { useSky } from "@/lib/sky";
 import { cn } from "@/lib/utils";
 import { cview } from "./view";
@@ -46,7 +46,9 @@ export function CosmicLabel({
     }
     if (el.current) {
       el.current.style.opacity = String(o);
-      el.current.style.visibility = o < 0.03 ? "hidden" : "visible";
+      // hidden (so it can't take clicks) unless the zoom-out view is the one in front
+      const mode = cosmosStore.get().mode;
+      el.current.style.visibility = o < 0.03 || (mode !== "cosmos" && mode !== "entering") ? "hidden" : "visible";
     }
   });
 

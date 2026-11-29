@@ -29,6 +29,10 @@ export default function CosmicScene({ member }: { member: boolean }) {
       frameloop={mode === "solar" ? "never" : "always"}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
       camera={{ fov: 50, near: 1e-4, far: 1e4, position: [0, 0, 1] }}
+      // R3F sets pointer-events: auto on its own container, which beats the hidden wrapper's
+      // pointer-events-none; without this the invisible canvas keeps eating clicks and drags
+      // after zooming back into the Solar System
+      style={{ pointerEvents: mode === "cosmos" || mode === "entering" ? "auto" : "none" }}
     >
       <color attach="background" args={["#010103"]} />
       <WakeOnResume asleep={mode === "solar"} />
