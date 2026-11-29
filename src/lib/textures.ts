@@ -78,12 +78,16 @@ export function pixelsToTexture(p: Pixels) {
 }
 
 /** Baked texture URLs (see scripts/bake-textures.ts). */
+// Real imagery: Solar System Scope (CC BY 4.0), see scripts/fetch-real-textures.mts.
+// Dust strips are procedural and baked (scripts/bake-textures.mts).
 export const TEX = {
-  sun: "/textures/sun.webp",
-  moon: "/textures/moon.webp",
-  milkyWay: "/textures/milky-way.webp",
+  sun: "/textures/real/sun.webp",
+  moon: "/textures/real/moon.webp",
+  milkyWay: "/textures/real/milky-way.webp",
+  earthClouds: "/textures/real/earth-clouds.webp",
+  saturnRing: "/textures/real/saturn-ring.webp",
   dust: (i: number) => `/textures/dust-${i}.webp`,
-  planet: (key: string) => `/textures/planet-${key}.webp`,
+  planet: (key: string) => `/textures/real/${key}.webp`,
 };
 export const DUST_TEXTURE_COUNT = 6;
 

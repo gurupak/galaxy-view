@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { CameraControls } from "@react-three/drei";
 import * as THREE from "three";
 import { PLANETS } from "@/lib/solar-data";
-import { SPEEDS, sim, viewStore } from "@/lib/store";
+import { goToNow, sim, stepSpeed, viewStore } from "@/lib/store";
 
 // Opening shot: low, grazing angle with the Sun on the left edge.
 export const OPENING = {
@@ -107,11 +107,11 @@ export function CameraRig({ mode = "explore" }: { mode?: "explore" | "splash" })
       } else if (k === "t") {
         viewStore.set((v) => ({ focus: null, topNonce: v.topNonce + 1 }));
       } else if (k === "[" || k === "]") {
-        const i = SPEEDS.indexOf(s.timeScale);
-        const next = SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + (k === "]" ? 1 : -1)))];
-        viewStore.set({ timeScale: next });
+        viewStore.set({ timeScale: stepSpeed(s.timeScale, k === "]" ? 1 : -1) });
       } else if (k === "\\") {
         viewStore.set({ timeScale: 1 });
+      } else if (k === "n") {
+        goToNow();
       } else if (k === "c") {
         viewStore.set({ cinematic: !s.cinematic });
       } else if (k === "h") {

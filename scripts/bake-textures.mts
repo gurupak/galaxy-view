@@ -1,10 +1,9 @@
-// Bakes the procedural textures into small .webp files so the browser doesn't have to
+// Bakes the procedural dust textures into small .webp files so the browser doesn't have to
 // generate them on every visit (that took several seconds of main-thread work).
 // Run with: npm run bake:textures (only needed after changing src/lib/texture-gen.ts)
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
-import { genDustStrip, genMilkyWay, genPlanet, genSun, type Pixels } from "../src/lib/texture-gen.ts";
-import { PLANETS } from "../src/lib/solar-data.ts";
+import { genDustStrip, type Pixels } from "../src/lib/texture-gen.ts";
 
 const OUT = new URL("../public/textures/", import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -19,7 +18,4 @@ async function save(name: string, p: Pixels, alpha = false) {
 
 const DUST_TEXTURE_COUNT = 6;
 for (let i = 0; i < DUST_TEXTURE_COUNT; i++) await save(`dust-${i}.webp`, genDustStrip(11 + i * 17), true);
-await save("sun.webp", genSun());
-for (const [i, p] of PLANETS.entries()) await save(`planet-${p.key}.webp`, genPlanet(p.kind, p.palette, i + 1));
-await save("moon.webp", genPlanet("rocky", ["#6f6a66", "#9c9690", "#c9c4bd"], 99));
-await save("milky-way.webp", genMilkyWay());
+// Planets, Sun, Moon and the sky use real imagery instead: see scripts/fetch-real-textures.mts.

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Object3D } from "three";
+import { nowSinceJ2000 } from "./ephemeris";
 
 export interface ViewState {
   paused: boolean;
@@ -31,6 +32,7 @@ export const viewStore = {
   get: () => state,
   set(patch: Partial<ViewState> | ((s: ViewState) => Partial<ViewState>)) {
     const next = typeof patch === "function" ? patch(state) : patch;
+    if ((next.timeScale !== undefined && next.timeScale !== 1) || next.paused === true) sim.live = false;
     state = { ...state, ...next };
     listeners.forEach((l) => l());
   },
@@ -46,10 +48,44 @@ export function useView<T>(selector: (s: ViewState) => T): T {
 
 // Mutable, non-React simulation clock + registry of body objects (read every frame).
 export const sim = {
-  time: 0,
+  /** Simulated time: seconds since J2000 (explorer). 1× speed = the real clock. */
+  time: nowSinceJ2000(),
+  /** Cinematic clock for the splash (seconds, always ~1 per real second). */
+  cine: 0,
+  /** Wall-clock seconds since the scene started (for purely visual pulses). */
+  wall: 0,
+  /** true in the explorer (real positions), false on the splash (cinematic row). */
+  realistic: true,
+  /** Locked to the real clock (true until the user pauses or changes speed). */
+  live: true,
   /** 0 = low grazing view (reference 1), 1 = high top-down view (reference 2). */
   topBlend: 0,
   bodies: new Map<number, Object3D>(),
 };
 
-export const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 25];
+/** Time multipliers: simulated seconds per real second. */
+export const SPEEDS: { value: number; label: string }[] = [
+  { value: 1, label: "Real time" },
+  { value: 60, label: "1 min/s" },
+  { value: 3600, label: "1 hour/s" },
+  { value: 86400, label: "1 day/s" },
+  { value: 604800, label: "1 week/s" },
+  { value: 2629800, label: "1 month/s" },
+  { value: 31557600, label: "1 year/s" },
+];
+export const speedLabel = (v: number) => SPEEDS.find((s) => s.value === v)?.label ?? `${v}×`;
+export function stepSpeed(current: number, dir: 1 | -1) {
+  const i = Math.max(0, SPEEDS.findIndex((s) => s.value === current));
+  return SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + dir))].value;
+}
+/** Explorer = real positions; splash = cinematic row. Idempotent, safe to call while rendering. */
+export function setRealistic(on: boolean) {
+  sim.realistic = on;
+}
+
+/** Jump the simulation back to the real current moment at real-time speed. */
+export function goToNow() {
+  sim.time = nowSinceJ2000();
+  sim.live = true;
+  viewStore.set({ timeScale: 1, paused: false });
+}

@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { PLANETS } from "@/lib/solar-data";
-import { SPEEDS, useView, viewStore } from "@/lib/store";
+import { goToNow, speedLabel, stepSpeed, useView, viewStore } from "@/lib/store";
+import { SimClockReadout, LightTimeFacts } from "@/components/time-readouts";
 import { cn } from "@/lib/utils";
 
 const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
@@ -37,8 +38,9 @@ const SHORTCUTS: { group: string; items: [string[], string][] }[] = [
     group: "Time & view",
     items: [
       [["Space"], "Pause / play"],
-      [["[", "]"], "Slower / faster"],
-      [["\\"], "Normal speed"],
+      [["[", "]"], "Slower / faster time"],
+      [["\\"], "Real-time speed"],
+      [["N"], "Jump to now"],
       [["C"], "Cinematic drift on / off"],
       [["H"], "Hide / show interface"],
       [["F"], "Fullscreen"],
@@ -75,6 +77,12 @@ function HelpDialog() {
             </div>
           ))}
         </div>
+        <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-white/40">
+          Planet, Moon, Sun and sky imagery:{" "}
+          <a className="underline underline-offset-2 hover:text-white/70" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a> (CC BY 4.0).
+          Planet positions: NASA/JPL approximate orbital elements. Asteroids and Kuiper belt objects: NASA/JPL Small-Body Database.
+          Distances are compressed so everything fits; directions, motion and timing are real. The dust disc is artistic.
+        </p>
       </DialogContent>
     </Dialog>
   );
@@ -87,8 +95,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
   const { paused, timeScale, focus, uiHidden } = useView((s) => s);
   const focused = focus !== null && focus >= 0 ? PLANETS[focus] : null;
   const step = (d: number) => {
-    const i = SPEEDS.indexOf(timeScale);
-    viewStore.set({ timeScale: SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, i + d))] });
+    viewStore.set({ timeScale: stepSpeed(timeScale, d as 1 | -1) });
   };
 
   return (
@@ -108,6 +115,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
             <p className="mt-1 text-sm text-white/65">
               {focused ? focused.fact : "A G-type star holding 99.8% of the Solar System's mass."}
             </p>
+            <LightTimeFacts bodyKey={focused ? focused.key : "sun"} />
             <Button
               size="sm"
               variant="outline"
@@ -130,6 +138,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
           ))}
         </nav>
 
+        <SimClockReadout onNow={goToNow} />
         <div className="pointer-events-auto absolute bottom-4 right-4 flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-1 backdrop-blur-md sm:bottom-5 sm:right-8">
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(-1)} aria-label="Slower">
             <Rewind />
@@ -140,7 +149,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => step(1)} aria-label="Faster">
             <FastForward />
           </Button>
-          <span className="w-10 text-center font-mono text-xs tabular-nums text-white/70">{timeScale}×</span>
+          <span className="w-20 text-center font-mono text-[11px] tabular-nums text-white/70">{speedLabel(timeScale)}</span>
           <Button size="icon" variant="ghost" className="size-8 rounded-full" onClick={() => viewStore.set((v) => ({ focus: null, resetNonce: v.resetNonce + 1 }))} aria-label="Reset view">
             <RotateCcw />
           </Button>

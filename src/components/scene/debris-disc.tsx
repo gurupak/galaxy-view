@@ -4,7 +4,8 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { DISC_INNER, DISC_OUTER, angularVelocity } from "@/lib/solar-data";
+import { DISC_INNER, DISC_OUTER } from "@/lib/solar-data";
+import { discAngle } from "@/lib/motion";
 import { useTexture } from "@react-three/drei";
 import { DUST_TEXTURE_COUNT, TEX, dotTexture, polarRingGeometry, prepColorTexture, radialGlowTexture, rng } from "@/lib/textures";
 import { sim } from "@/lib/store";
@@ -50,7 +51,7 @@ function DustRings() {
     rings.forEach((ring, i) => {
       const m = meshes.current[i];
       if (!m) return;
-      m.rotation.z = ring.phase + angularVelocity(ring.mid) * sim.time;
+      m.rotation.z = ring.phase + discAngle(ring.mid);
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.opacity = ring.opacity * (1 - 0.97 * sim.topBlend);
     });
@@ -178,7 +179,7 @@ function Instanced({ geometry, material, matrices, castShadow }: { geometry: THR
   return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={castShadow} receiveShadow frustumCulled={false} />;
 }
 
-function DebrisBands() {
+function DebrisBands({ rocks }: { rocks: boolean }) {
   const bands = useBands();
   const geos = useMemo(() => [rockGeometry(1), rockGeometry(2), rockGeometry(3)], []);
   const rockMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#8d8072", roughness: 1, metalness: 0, flatShading: true }), []);
@@ -205,7 +206,7 @@ function DebrisBands() {
     if (pm) pm.opacity = 0.85 * (1 - 0.85 * sim.topBlend); // one material shared by every band
     bands.forEach((b, i) => {
       const g = groups.current[i];
-      if (g) g.rotation.y = angularVelocity(b.mid) * sim.time;
+      if (g) g.rotation.y = discAngle(b.mid);
     });
   });
 
@@ -218,10 +219,10 @@ function DebrisBands() {
             groups.current[i] = g;
           }}
         >
-          {b.rocks.map((set) => (
+          {rocks && b.rocks.map((set) => (
             <Instanced key={set.geo} geometry={geos[set.geo]} material={rockMat} matrices={set.matrices} />
           ))}
-          <Instanced geometry={geos[i % 3]} material={boulderMat} matrices={b.boulders} castShadow />
+          {rocks && <Instanced geometry={geos[i % 3]} material={boulderMat} matrices={b.boulders} castShadow />}
           <points ref={i === 0 ? firstPoints : undefined} geometry={b.points} material={pointsMat} />
         </group>
       ))}
@@ -277,13 +278,14 @@ function Floor() {
   );
 }
 
-export function DebrisDisc() {
+/** `decorativeRocks`: the cinematic splash keeps made-up rocks; the explorer shows real small bodies instead. */
+export function DebrisDisc({ decorativeRocks = true }: { decorativeRocks?: boolean }) {
   return (
     <>
       <Floor />
       <DustRings />
       <InnerGlow />
-      <DebrisBands />
+      <DebrisBands rocks={decorativeRocks} />
     </>
   );
 }

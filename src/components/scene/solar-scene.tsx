@@ -9,20 +9,29 @@ import { Sun } from "./sun";
 import { Planets } from "./planets";
 import { DebrisDisc } from "./debris-disc";
 import { Sky } from "./sky";
+import { SmallBodies } from "./small-bodies";
 import { Orbits } from "./orbits";
 import { CameraRig, OPENING } from "./camera-rig";
-import { sim, viewStore } from "@/lib/store";
+import { setRealistic, sim, viewStore } from "@/lib/store";
+import { nowSinceJ2000 } from "@/lib/ephemeris";
 
 /** Single simulation clock; everything animates from sim.time so pause/speed are global. */
 function SimClock() {
   useFrame((_, dt) => {
     const s = viewStore.get();
-    if (!s.paused) sim.time += Math.min(dt, 0.1) * s.timeScale;
+    const step = Math.min(dt, 0.1);
+    sim.wall += step;
+    if (s.paused) return;
+    sim.cine += step;
+    // at 1× keep locked to the real clock (no drift from frame timing)
+    sim.time = sim.live ? nowSinceJ2000() : sim.time + step * s.timeScale;
   });
   return null;
 }
 
 export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "splash" }) {
+  // set before children render: splash = cinematic row, explorer = real sky
+  setRealistic(mode !== "splash");
   return (
     <Canvas
       shadows="soft"
@@ -41,7 +50,8 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
       <Sky />
       <Sun />
       <Planets />
-      <DebrisDisc />
+      <DebrisDisc decorativeRocks={mode === "splash"} />
+      {mode !== "splash" && <SmallBodies />}
       <Orbits />
         {/* mounts after textures load, so the fly-in starts when the scene is visible */}
         <CameraRig mode={mode} />

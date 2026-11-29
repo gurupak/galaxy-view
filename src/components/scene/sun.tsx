@@ -5,7 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
 import { TEX, prepColorTexture, radialGlowTexture } from "@/lib/textures";
-import { SUN_RADIUS } from "@/lib/solar-data";
+import { SUN_RADIUS, SUN_ROTATION_HOURS } from "@/lib/solar-data";
+import { spinAngle } from "@/lib/motion";
 import { sim, viewStore } from "@/lib/store";
 
 export const SUN_Y = 1;
@@ -38,9 +39,9 @@ export function Sun() {
 
   const hazeMat = useRef<THREE.SpriteMaterial>(null);
   useFrame(() => {
-    const t = sim.time;
+    const t = sim.wall;
     if (hazeMat.current) hazeMat.current.opacity = 0.08 * (1 - 0.7 * sim.topBlend);
-    if (mesh.current) mesh.current.rotation.y = t * 0.03;
+    if (mesh.current) mesh.current.rotation.y = spinAngle(SUN_ROTATION_HOURS, 0.1);
     if (corona.current) {
       const s = SUN_RADIUS * (7.5 - 2.5 * sim.topBlend) * (1 + Math.sin(t * 0.7) * 0.015 + Math.sin(t * 1.9) * 0.01);
       corona.current.scale.set(s, s, 1);
@@ -56,7 +57,7 @@ export function Sun() {
     >
       <mesh ref={mesh} position={[0, SUN_Y, 0]} userData={{ body: -1 }}>
         <sphereGeometry args={[SUN_RADIUS, 96, 64]} />
-        <meshBasicMaterial map={tex} color={new THREE.Color(9, 7.5, 6)} toneMapped={false} />
+        <meshBasicMaterial map={tex} color={new THREE.Color(12, 10, 9)} toneMapped={false} />
       </mesh>
       <sprite ref={corona} position={[0, SUN_Y, 0]}>
         <spriteMaterial map={glow} blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} color={new THREE.Color(2.6, 1.7, 1.0)} />

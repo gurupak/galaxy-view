@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Galaxy View
 
-## Getting Started
-
-First, run the development server:
+An interactive 3D journey that starts in our solar system and will zoom out to the Milky Way and beyond.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000  (first visit compiles three.js; use `npm run build && npm start` for real speed)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What's real
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Time:** 1× is the real clock. Speed steps: 1 min/s, 1 hour/s, 1 day/s, 1 week/s, 1 month/s, 1 year/s. Press `N` to jump back to now.
+- **Planet positions:** NASA/JPL *Keplerian Elements for Approximate Positions of the Major Planets* (valid 1800–2050), `src/lib/ephemeris.ts`.
+- **Rotation and moons:** real sidereal rotation periods; the Moon and Jupiter's Galilean moons use real mean longitudes.
+- **Small bodies:** about 3,200 of the largest asteroids, Jupiter trojans, centaurs and Kuiper belt objects from the NASA/JPL Small-Body Database (`npm run fetch:small-bodies`).
+- **Light time:** each planet card shows its live distance from Earth, how long its light takes to reach us, and travel times.
+- **Sky:** a real all-sky star map, oriented by converting each view direction to galactic coordinates.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Distances are compressed so everything fits on screen. The dusty disc is artistic, matching the opening reference.
 
-## Learn More
+## Data refresh scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | What it does |
+| --- | --- |
+| `npm run fetch:textures` | Downloads Solar System Scope textures into `public/textures/real` |
+| `npm run fetch:small-bodies` | Downloads small-body orbits into `public/data/small-bodies.json` |
+| `npm run bake:textures` | Re-bakes the procedural dust textures |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Credits
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Planet, Moon, Sun, ring and Milky Way textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0
+- Orbital data: NASA/JPL Solar System Dynamics

@@ -4,15 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { PLANETS, angularVelocity, type PlanetDef } from "@/lib/solar-data";
-import { TEX, pixelsToTexture, polarRingGeometry, prepColorTexture } from "@/lib/textures";
-import { genRing } from "@/lib/texture-gen";
+import { PLANETS, type PlanetDef } from "@/lib/solar-data";
+import { moonAngle, planetHeight, planetPosition, spinAngle } from "@/lib/motion";
+import { TEX, polarRingGeometry, prepColorTexture } from "@/lib/textures";
 import { sim, useView, viewStore } from "@/lib/store";
 
-export const planetHeight = (p: PlanetDef) => p.radius + 0.18;
+export { planetHeight };
 
-export function planetAngle(p: PlanetDef, t: number) {
-  return p.startAngle + angularVelocity(p.orbit) * t;
+function EarthClouds({ radius }: { radius: number }) {
+  const clouds = useTexture(TEX.earthClouds);
+  return (
+    <mesh scale={1.012}>
+      <sphereGeometry args={[radius, 64, 48]} />
+      {/* the cloud map is white-on-black: use it as both colour and alpha */}
+      <meshStandardMaterial color="#ffffff" alphaMap={clouds} transparent depthWrite={false} roughness={1} />
+    </mesh>
+  );
 }
 
 function Moons({ def }: { def: PlanetDef }) {
@@ -22,7 +29,7 @@ function Moons({ def }: { def: PlanetDef }) {
     def.moons?.forEach((m, i) => {
       const mesh = refs.current[i];
       if (!mesh) return;
-      const a = m.phase + (sim.time * Math.PI * 2) / m.period;
+      const a = moonAngle(m);
       mesh.position.set(Math.cos(a) * m.dist, Math.sin(a) * m.dist * 0.08, -Math.sin(a) * m.dist);
     });
   });
@@ -54,13 +61,14 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
   const uiHidden = useView((s) => s.uiHidden);
 
   const map = prepColorTexture(useTexture(TEX.planet(def.key)));
+  const ringMap = useTexture(TEX.saturnRing);
   const ring = useMemo(() => {
     if (!def.ring) return null;
     return {
       geo: polarRingGeometry(def.radius * def.ring.inner, def.radius * def.ring.outer, 192, 1, true),
-      map: pixelsToTexture(genRing(def.ring.palette, 40 + index)),
+      map: prepColorTexture(ringMap),
     };
-  }, [def, index]);
+  }, [def, ringMap]);
 
   useEffect(() => {
     const g = group.current;
@@ -72,10 +80,9 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
     document.body.style.cursor = hover ? "pointer" : "";
   }, [hover]);
 
-  useFrame((_, dt) => {
-    const a = planetAngle(def, sim.time);
-    group.current?.position.set(Math.cos(a) * def.orbit, planetHeight(def), -Math.sin(a) * def.orbit);
-    if (body.current && !viewStore.get().paused) body.current.rotation.y += def.spin * dt * viewStore.get().timeScale * 0.3;
+  useFrame(() => {
+    if (group.current) planetPosition(def, group.current.position);
+    if (body.current) body.current.rotation.y = spinAngle(def.rotationHours, def.spin);
   });
 
   return (
@@ -97,6 +104,7 @@ function Planet({ def, index }: { def: PlanetDef; index: number }) {
         >
           <sphereGeometry args={[def.radius, 64, 48]} />
           <meshStandardMaterial map={map} roughness={0.92} metalness={0} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.05} />
+          {def.key === "earth" && <EarthClouds radius={def.radius} />}
         </mesh>
         {ring && (
           <mesh geometry={ring.geo} rotation={[-Math.PI / 2, 0, 0]} castShadow receiveShadow>
