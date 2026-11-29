@@ -163,13 +163,13 @@ export const DEEP_SKY: SkyObject[] = [
   },
 ];
 
-const CONSTELLATIONS: Record<string, string> = {
+export const CONSTELLATIONS: Record<string, string> = {
   Aql: "Aquila", Aur: "Auriga", Boo: "Boötes", CMa: "Canis Major", CMi: "Canis Minor", Car: "Carina", Cen: "Centaurus", Cru: "Crux",
   Cyg: "Cygnus", Eri: "Eridanus", Gem: "Gemini", Leo: "Leo", Lyr: "Lyra", Ori: "Orion", PsA: "Piscis Austrinus", Sco: "Scorpius",
   Tau: "Taurus", UMi: "Ursa Minor", Vir: "Virgo",
 };
 
-const STAR_NOTES: Record<string, string> = {
+export const STAR_NOTES: Record<string, string> = {
   Sirius: "The brightest star in the night sky, and one of our nearest neighbours. It has a tiny white dwarf companion, Sirius B.",
   Canopus: "The second-brightest star, a white supergiant far brighter than Sirius but much farther away. Spacecraft have used it to steer.",
   Arcturus: "An orange giant near the end of its life, the brightest star in the northern sky.",

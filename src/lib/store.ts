@@ -90,6 +90,17 @@ export function setRealistic(on: boolean) {
   sim.realistic = on;
 }
 
+/** Advance the one simulation clock by a frame (pause and speed are global). */
+export function advanceSim(dt: number) {
+  const s = state;
+  const step = Math.min(dt, 0.1);
+  sim.wall += step;
+  if (s.paused) return;
+  sim.cine += step;
+  // at 1× keep locked to the real clock (no drift from frame timing)
+  sim.time = sim.live ? nowSinceJ2000() : sim.time + step * s.timeScale;
+}
+
 /** Jump the simulation back to the real current moment at real-time speed. */
 export function goToNow() {
   sim.time = nowSinceJ2000();

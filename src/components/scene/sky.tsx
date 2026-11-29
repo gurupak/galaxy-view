@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { TEX, prepColorTexture } from "@/lib/textures";
@@ -60,7 +61,10 @@ const fragment = /* glsl */ `
   }
 `;
 
-export function Sky() {
+/** `fade` (optional, read every frame) scales the brightness, used by the zoom out as we leave the Sun. */
+const setGain = (m: THREE.ShaderMaterial, v: number) => void (m.uniforms.gain.value = v);
+
+export function Sky({ fade }: { fade?: () => number } = {}) {
   const map = useTexture(TEX.milkyWay);
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -72,6 +76,9 @@ export function Sky() {
       depthTest: false,
     });
   }, [map]);
+  useFrame(() => {
+    if (fade) setGain(material, 3.2 * fade());
+  });
   return (
     <mesh renderOrder={-10} frustumCulled={false} material={material}>
       <sphereGeometry args={[1, 64, 32]} />

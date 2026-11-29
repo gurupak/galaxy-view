@@ -13,7 +13,8 @@
     "fetch:moons": "node scripts/fetch-moon-elements.mts",
     "build:sky": "node scripts/build-sky-catalog.mts",
     "test:flight": "node --test tests/flight-physics.test.ts",
-    "bake:ship": "node scripts/bake-ship-textures.mts"
+    "bake:ship": "node scripts/bake-ship-textures.mts",
+    "build:nearby": "node scripts/build-nearby-stars.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
