@@ -14,20 +14,12 @@ import { SkyLabels } from "./real-sky/sky-labels";
 import { SmallBodies } from "./small-bodies";
 import { Orbits } from "./orbits";
 import { CameraRig, OPENING } from "./camera-rig";
-import { setRealistic, sim, viewStore } from "@/lib/store";
-import { nowSinceJ2000 } from "@/lib/ephemeris";
+import { advanceSim, setRealistic } from "@/lib/store";
+import { useCosmos } from "@/lib/cosmos";
 
 /** Single simulation clock; everything animates from sim.time so pause/speed are global. */
 function SimClock() {
-  useFrame((_, dt) => {
-    const s = viewStore.get();
-    const step = Math.min(dt, 0.1);
-    sim.wall += step;
-    if (s.paused) return;
-    sim.cine += step;
-    // at 1× keep locked to the real clock (no drift from frame timing)
-    sim.time = sim.live ? nowSinceJ2000() : sim.time + step * s.timeScale;
-  });
+  useFrame((_, dt) => advanceSim(dt));
   return null;
 }
 
@@ -35,8 +27,11 @@ export default function SolarScene({ mode = "explore" }: { mode?: "explore" | "s
   // set before children render: splash = cinematic row, explorer = real sky
   const splash = mode === "splash";
   setRealistic(!splash);
+  // asleep while the zoom-out canvas fully covers it
+  const asleep = useCosmos((s) => s.mode === "cosmos") && !splash;
   return (
     <Canvas
+      frameloop={asleep ? "never" : "always"}
       shadows="soft"
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
