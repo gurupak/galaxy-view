@@ -1,6 +1,9 @@
+import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
+import { getSession } from "@/lib/auth/session";
 
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default async function AuthLayout({ children }: LayoutProps<"/">) {
+  if (await getSession()) redirect("/dashboard");
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#030407]">
       <div className="pointer-events-none absolute -left-40 top-1/3 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(255,170,80,0.35),rgba(255,120,40,0.08)_45%,transparent_70%)] blur-2xl" />

@@ -1,30 +1,20 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { SECURE_SESSION_COOKIE, SESSION_COOKIE } from "./constants";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { auth } from "./server";
+
+/** The signed-in user's session, verified against the database. Cached per request. */
+export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
 
 /**
- * STUB AUTH — development only.
- * The cookie holds an unsigned base64 JSON payload so the gated flow can be built and tested.
- * Replace with Better Auth (`auth.api.getSession({ headers })`) before anything goes live.
+ * A short-lived JWT for calling the FastAPI backend as the signed-in user
+ * (`Authorization: Bearer <token>`). Null when signed out.
  */
-export interface StubUser {
-  name: string;
-  email: string;
-}
-
-export async function getSession(): Promise<{ user: StubUser } | null> {
-  const jar = await cookies();
-  const raw = jar.get(SESSION_COOKIE)?.value ?? jar.get(SECURE_SESSION_COOKIE)?.value;
-  if (!raw) return null;
+export async function getApiToken(): Promise<string | null> {
   try {
-    const user = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as StubUser;
-    if (!user?.email) return null;
-    return { user };
+    const { token } = await auth.api.getToken({ headers: await headers() });
+    return token;
   } catch {
     return null;
   }
-}
-
-export function encodeStubSession(user: StubUser) {
-  return Buffer.from(JSON.stringify(user), "utf8").toString("base64url");
 }

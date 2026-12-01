@@ -1,0 +1,15 @@
+# Local PostgreSQL shared by the Next.js app (Better Auth) and the FastAPI backend (SQLModel).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: galaxy
+      POSTGRES_PASSWORD: galaxy
+      POSTGRES_DB: galaxy_view
+    ports:
+      - "5432:5432"
+    volumes:
+      - galaxy-db:/var/lib/postgresql/data
+
+volumes:
+  galaxy-db:
