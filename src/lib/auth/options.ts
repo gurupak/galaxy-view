@@ -7,11 +7,25 @@ import { ANON_COOKIE } from "./constants.ts";
  * Better Auth configuration shared by the Next.js app (server.ts) and the migration script.
  * Kept free of Next.js imports so `npm run db:migrate` can load it with plain Node.
  *
- * Storage: PostgreSQL. The FastAPI backend reads the same database (SQLModel) and verifies
- * requests with the JWTs this app issues (see the jwt plugin below and README "Auth").
+ * Storage: Lakebase Postgres on Neon, through node-postgres (`pg`). The app is a long-running
+ * Node server, so one Pool is reused across requests. The app connects with the pooled
+ * DATABASE_URL (PgBouncer, `-pooler` host); migrations pass the direct DATABASE_URL_UNPOOLED.
+ * `neon deploy` / `neon env pull` write both into .env.local.
+ *
+ * The FastAPI backend reads the same database (SQLModel) and verifies requests with the JWTs
+ * this app issues (see the jwt plugin below and README "Auth").
  */
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
+/**
+ * Neon's URLs say `sslmode=require`, which pg 8 already treats as `verify-full` but warns about
+ * on every start (pg 9 will downgrade it to libpq's weaker meaning). Ask for verify-full outright:
+ * same behaviour as today, no warning, and it stays certificate-checked after a pg upgrade.
+ */
+function withVerifiedTls(url: string | undefined) {
+  return url?.replace(/([?&])sslmode=require\b/, "$1sslmode=verify-full");
+}
 
 /**
  * Links a guest's `gv_anon` id to the account created at sign-up.
@@ -33,12 +47,15 @@ const guestClaim = {
   },
 } satisfies BetterAuthPlugin;
 
-export function createAuthOptions(extraPlugins: BetterAuthPlugin[] = []) {
+export function createAuthOptions(
+  extraPlugins: BetterAuthPlugin[] = [],
+  connectionString = process.env.DATABASE_URL,
+) {
   return {
     appName: "Galaxy View",
     baseURL,
     secret: process.env.BETTER_AUTH_SECRET,
-    database: new Pool({ connectionString: process.env.DATABASE_URL }),
+    database: new Pool({ connectionString: withVerifiedTls(connectionString) }),
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
