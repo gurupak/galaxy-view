@@ -29,6 +29,32 @@ Scroll out past Neptune (or press `G`, or the Milky Way button) and the view han
 
 Each scale is its own layer drawn with 1 world unit = the camera distance, with offsets worked out in double precision on the CPU (a floating origin), so AU and millions of light years share one view without jitter.
 
+## Auth
+
+Sign-in uses [Better Auth](https://better-auth.com) with email and password, stored in PostgreSQL.
+
+```bash
+cp .env.example .env.local   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+npm run db:up                # local Postgres in Docker
+npm run db:migrate           # creates user, session, account, verification, jwks, guest_claim
+npm run dev
+```
+
+- `src/proxy.ts` sends signed-out visitors from `/learn`, `/dashboard` and `/profile` to `/sign-in`, and gives guests a `gv_anon` id. The member layout re-checks the session against the database.
+- At sign-up, the guest's `gv_anon` id is written to `guest_claim` with the new user id and the cookie is cleared, so the progress service can move guest progress onto the account.
+- The FastAPI backend shares the same database and authenticates requests with a Bearer JWT. On the Next.js side, `getApiToken()` in `src/lib/auth/session.ts` returns a 15-minute token for the signed-in user. FastAPI verifies it with the public keys at `/api/auth/jwks` (EdDSA, issuer and audience = `BETTER_AUTH_URL`):
+
+```python
+import jwt  # pip install "pyjwt[crypto]"
+
+jwks = jwt.PyJWKClient(f"{BETTER_AUTH_URL}/api/auth/jwks")
+
+def current_user_id(token: str) -> str:
+    key = jwks.get_signing_key_from_jwt(token)
+    claims = jwt.decode(token, key, algorithms=["EdDSA"], issuer=BETTER_AUTH_URL, audience=BETTER_AUTH_URL)
+    return claims["sub"]  # = "user"."id"
+```
+
 ## Data refresh scripts
 
 | Script | What it does |

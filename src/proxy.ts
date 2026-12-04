@@ -1,23 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ANON_COOKIE, AUTH_ROUTES, MEMBER_ROUTES, SECURE_SESSION_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
+import { getSessionCookie } from "better-auth/cookies";
+import { ANON_COOKIE, MEMBER_ROUTES } from "@/lib/auth/constants";
 
 // Next.js 16 renamed `middleware.ts` to `proxy.ts`.
-// This is an optimistic check (cookie present?). Member pages re-check the session on the server,
-// and the FastAPI backend will verify the Better Auth JWT, so the UI is never the only gate.
+// This is an optimistic check (Better Auth session cookie present?). The member layout re-checks the
+// session against the database, and the FastAPI backend verifies the Better Auth JWT, so the UI is
+// never the only gate. Signed-in users are sent away from /sign-in and /sign-up by the (auth) layout,
+// which checks the real session: doing it here on a stale cookie would loop with the member layout.
 const matches = (path: string, routes: string[]) => routes.some((r) => path === r || path.startsWith(`${r}/`));
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const signedIn = request.cookies.has(SESSION_COOKIE) || request.cookies.has(SECURE_SESSION_COOKIE);
+  const signedIn = !!getSessionCookie(request);
 
   if (!signedIn && matches(pathname, MEMBER_ROUTES)) {
     const url = new URL("/sign-in", request.url);
     url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
-  }
-
-  if (signedIn && matches(pathname, AUTH_ROUTES)) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   const response = NextResponse.next();

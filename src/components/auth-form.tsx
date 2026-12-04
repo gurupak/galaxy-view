@@ -26,12 +26,12 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: s
           {signUp && (
             <div className="grid gap-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" autoComplete="name" placeholder="Ada" required />
+              <Input id="name" name="name" autoComplete="name" placeholder="Ada" defaultValue={state.name} required />
             </div>
           )}
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+            <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
@@ -54,7 +54,6 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next?: s
               {signUp ? "Sign in" : "Create a free account"}
             </Link>
           </p>
-          <p className="text-center text-[11px] text-white/30">Development sign-in: any email works until Better Auth is connected.</p>
         </CardFooter>
       </form>
     </Card>
