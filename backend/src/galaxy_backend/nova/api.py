@@ -221,12 +221,18 @@ async def _answer_events(turn: _Turn, user_id: str, req: ChatRequest, question: 
             agent = build_nova(req.level, deep=req.deep, retry_note=retry_note)
             result = Runner.run_streamed(agent, items, context=ctx, max_turns=MAX_TURNS)
             text = ""
+            new_round = False
             try:
                 async for ev in result.stream_events():
                     if isinstance(ev, RawResponsesStreamEvent) and isinstance(ev.data, ResponseTextDeltaEvent):
-                        text += ev.data.delta
-                        yield _sse("delta", {"text": ev.data.delta})
+                        delta = ev.data.delta
+                        if new_round and text and not text.endswith("\n"):
+                            delta = "\n\n" + delta.lstrip()  # text after a tool round starts a new paragraph
+                        new_round = False
+                        text += delta
+                        yield _sse("delta", {"text": delta})
                     elif isinstance(ev, RunItemStreamEvent) and ev.name == "tool_output":
+                        new_round = True
                         for c in ctx.commands[ctx.sent_commands:]:
                             yield _sse("command", {"command": c})
                         ctx.sent_commands = len(ctx.commands)

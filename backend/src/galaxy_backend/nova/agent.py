@@ -6,7 +6,7 @@ from agents import Agent, RunContextWrapper, function_tool
 
 from ..llm import get_model
 from . import facts
-from .guardrails import NovaContext, grounding_guardrail, topic_guardrail
+from .guardrails import AnswerCollector, NovaContext, grounding_guardrail, topic_guardrail
 from .prompts import LEVELS, NOVA_INSTRUCTIONS
 
 MAX_SCENE_COMMANDS = 8
@@ -94,6 +94,7 @@ def build_nova(level: str, deep: bool = False, retry_note: str = "") -> Agent[No
         model=m.model,
         model_settings=m.settings,
         tools=[get_body_facts, fly_to, set_time, reset_view],
+        hooks=AnswerCollector(),
         # A regeneration answers the same, already-checked question: don't pay for the topic check twice.
         input_guardrails=[] if retry_note else [topic_guardrail],
         output_guardrails=[grounding_guardrail],

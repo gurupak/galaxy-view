@@ -18,6 +18,8 @@ from typing import Any, Literal
 
 from agents import (
     Agent,
+    AgentHooks,
+    ItemHelpers,
     GuardrailFunctionOutput,
     RunContextWrapper,
     Runner,
@@ -45,6 +47,18 @@ class NovaContext:
     commands: list[dict] = field(default_factory=list)  # scene commands for the browser
     sent_commands: int = 0  # how many of `commands` were streamed already
     retry_note: str = ""  # why the last draft was rejected, for the one regeneration
+    answer_parts: list[str] = field(default_factory=list)  # text of every model round (see AnswerCollector)
+
+
+class AnswerCollector(AgentHooks[NovaContext]):
+    """Records each model round's text as it completes, before the output guardrail runs. (The run's final
+    output holds only the last round, and the stream consumer can lag behind the run.)"""
+
+    async def on_llm_end(self, context: RunContextWrapper[NovaContext], agent: Agent, response: Any) -> None:
+        for item in response.output:
+            text = ItemHelpers.extract_text(item) if getattr(item, "type", None) == "message" else None
+            if text:
+                context.context.answer_parts.append(text)
 
 
 # ---------- plain-code checks ----------
@@ -165,7 +179,8 @@ async def topic_guardrail(
 
 @output_guardrail(name="grounding")
 async def grounding_guardrail(ctx: RunContextWrapper[NovaContext], agent: Agent, output: Any) -> GuardrailFunctionOutput:
-    answer = str(output or "")
+    # Check everything the learner saw, not just the text after the last tool call.
+    answer = "\n\n".join(ctx.context.answer_parts) or str(output or "")
     bad_links = disallowed_links(answer)
     if bad_links:
         return GuardrailFunctionOutput(output_info={"problem": f"links outside the allow-list: {bad_links[:3]}"}, tripwire_triggered=True)

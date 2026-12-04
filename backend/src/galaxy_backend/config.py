@@ -12,8 +12,8 @@ REPO_DIR = BACKEND_DIR.parent
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        # Later files win, so backend/.env overrides the shared .env.local.
-        env_file=(REPO_DIR / ".env.local", BACKEND_DIR / ".env"),
+        # Later files win: backend/.env or backend/.env.local override the app's shared .env.local.
+        env_file=(REPO_DIR / ".env.local", BACKEND_DIR / ".env", BACKEND_DIR / ".env.local"),
         extra="ignore",
     )
 
