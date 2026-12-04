@@ -6,10 +6,10 @@ import { SiteHeader } from "@/components/site-header";
 import { SplashBackdrop } from "@/components/splash/splash-backdrop";
 
 const LEVELS = [
-  { n: "01", name: "Stargazer", tag: "Beginner", icon: Telescope, blurb: "The Sun, the eight planets, moons and why the sky looks the way it does." },
-  { n: "02", name: "Explorer", tag: "Intermediate", icon: Orbit, blurb: "Orbits, gravity, seasons, missions, and the small worlds between the planets." },
-  { n: "03", name: "Navigator", tag: "Upper intermediate", icon: Rocket, blurb: "Stars, the Milky Way, light-years and how we measure distances in space." },
-  { n: "04", name: "Astrophysicist", tag: "Advanced", icon: Atom, blurb: "Galaxies, the expanding universe and real data, with some algebra." },
+  { n: "01", name: "Stargazer", tag: "Beginner", icon: Telescope, blurb: "Earth and the Moon, the Sun, the eight planets and the night sky. No maths needed.", slug: "stargazer" },
+  { n: "02", name: "Explorer", tag: "Intermediate", icon: Orbit, blurb: "Gravity and orbits, moons and rings, space missions, and what light tells us.", slug: "explorer" },
+  { n: "03", name: "Navigator", tag: "Upper intermediate", icon: Rocket, blurb: "The lives of stars, black holes, exoplanets and our home galaxy, the Milky Way.", slug: "navigator" },
+  { n: "04", name: "Astrophysicist", tag: "Advanced", icon: Atom, blurb: "Galaxies, relativity, the expanding universe and real data, with some algebra.", slug: "astrophysicist" },
 ];
 
 const ACCESS: [string, string, string][] = [
@@ -116,7 +116,7 @@ export default function SplashPage() {
         <h2 className="mt-4 max-w-xl text-3xl font-light tracking-tight text-white sm:text-4xl">Four levels, from first look to real astrophysics.</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LEVELS.map((l, i) => (
-            <div key={l.n} className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] p-5 transition-colors hover:border-primary/40 hover:bg-white/[0.04]">
+            <Link key={l.n} href={`/courses#${l.slug}`} className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.02] p-5 transition-colors hover:border-primary/40 hover:bg-white/[0.04]">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs text-white/35">LVL {l.n}</span>
                 {i === 0 ? (
@@ -130,8 +130,18 @@ export default function SplashPage() {
               <p className="text-xs uppercase tracking-widest text-white/40">{l.tag}</p>
               <p className="mt-3 text-sm text-white/55">{l.blurb}</p>
               <span className="absolute inset-x-0 bottom-0 h-px scale-x-0 bg-gradient-to-r from-transparent via-primary to-transparent transition-transform group-hover:scale-x-100" />
-            </div>
+            </Link>
           ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/courses/earth-in-space">
+              Try the first lesson free <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="border-white/15">
+            <Link href="/courses">See all 66 lessons</Link>
+          </Button>
         </div>
       </section>
 

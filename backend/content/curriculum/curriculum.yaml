@@ -1,0 +1,222 @@
+# Galaxy View course: 4 levels, 16 modules, 66 lessons, moving outward in scale.
+# A lesson listed here without a file in lessons/ shows as "coming soon".
+# Facts are checked against NASA Science, the NASA NSSDCA fact sheets, ESA and OpenStax Astronomy 2e.
+
+preview_lesson: earth-in-space   # the one lesson guests can take
+pass_score: 0.7
+
+xp:
+  lesson: 20
+  quiz_pass: 30
+  perfect: 20
+  module: 100
+  level: 300
+  streak_day: 10
+  discovery: 5
+
+levels:
+  - slug: stargazer
+    title: Stargazer
+    tagline: Beginner
+    audience: For ages 10 and up. No maths needed.
+    scale: Earth, the Moon and the solar system
+    modules:
+      - slug: cosmic-address
+        title: Our cosmic address
+        scenes: Earth spinning with a day/night line; the Moon's orbit; tilted Earth around the Sun
+        badge: { slug: home-planet, name: Home Planet, icon: globe, description: Finished "Our cosmic address" }
+        lessons:
+          - { slug: earth-in-space, title: Earth in space, minutes: 9, summary: "Where Earth sits in the solar system, the Milky Way and beyond, and how fast it is moving." }
+          - { slug: day-and-night, title: Day and night, minutes: 8, summary: "Why the Sun rises and sets, and how long a day really is." }
+          - { slug: phases-of-the-moon, title: Phases of the Moon, minutes: 10, summary: "Why the Moon changes shape over a month, and why we always see the same face." }
+          - { slug: why-we-have-seasons, title: Why we have seasons, minutes: 10, summary: "Earth's tilt, not its distance from the Sun, gives us summer and winter." }
+
+      - slug: the-sun
+        title: The Sun, our star
+        scenes: Sun close-up with flares; eclipse alignment in slow motion; aurora over the poles
+        badge: { slug: sun-chaser, name: Sun Chaser, icon: sun, description: Finished "The Sun, our star" }
+        lessons:
+          - { slug: what-the-sun-is, title: What the Sun is, minutes: 9, summary: "A star made of hot gas, powered by nuclear fusion in its core." }
+          - { slug: sunlight-and-energy, title: Sunlight and energy, minutes: 9, summary: "How the Sun's light travels to us and powers life, weather and solar panels." }
+          - { slug: eclipses, title: Solar and lunar eclipses, minutes: 10, summary: "When the Sun, Earth and Moon line up, shadows make eclipses." }
+          - { slug: sunspots-and-auroras, title: "Sunspots, solar wind and auroras", minutes: 10, summary: "The Sun's stormy surface, the wind it blows, and the lights it paints in our sky." }
+
+      - slug: meet-the-planets
+        title: Meet the planets
+        scenes: The planet row; the true-scale toggle that stretches distances
+        badge: { slug: planet-hopper, name: Planet Hopper, icon: orbit, description: Finished "Meet the planets" }
+        lessons:
+          - { slug: rocky-planets, title: The rocky planets, minutes: 10, summary: "Mercury, Venus, Earth and Mars: small, rocky worlds close to the Sun." }
+          - { slug: gas-giants, title: The gas giants, minutes: 10, summary: "Jupiter and Saturn: huge worlds of hydrogen and helium with dozens of moons." }
+          - { slug: ice-giants, title: The ice giants, minutes: 9, summary: "Uranus and Neptune: cold, blue worlds at the edge of the planets." }
+          - { slug: size-and-distance, title: How big and how far, minutes: 10, summary: "The scale shock: how tiny the planets are and how empty space is." }
+
+      - slug: small-worlds-and-sky
+        title: Small worlds and the night sky
+        scenes: Asteroid belt fly-through; a comet tail pointing away from the Sun; star field
+        badge: { slug: sky-watcher, name: Sky Watcher, icon: telescope, description: Finished "Small worlds and the night sky" }
+        lessons:
+          - { slug: dwarf-planets, title: Pluto and the dwarf planets, minutes: 9, summary: "Why Pluto is a dwarf planet, and what New Horizons found there." }
+          - { slug: asteroids-and-comets, title: Asteroids and comets, minutes: 10, summary: "Rocky leftovers, icy wanderers, and why a comet's tail points away from the Sun." }
+          - { slug: meteors, title: Meteors and shooting stars, minutes: 8, summary: "What shooting stars really are, and when to watch a meteor shower." }
+          - { slug: constellations, title: Constellations, minutes: 10, summary: "The 88 star patterns, why they change with the seasons, and how to find north." }
+
+  - slug: explorer
+    title: Explorer
+    tagline: Intermediate
+    audience: For curious teens and adults. Simple numbers, no equations.
+    scale: The full solar system and our missions
+    modules:
+      - slug: how-things-move
+        title: How things move
+        scenes: Orbit speed shown by trails; the Moon pulling ocean bulges; an orbit sandbox
+        badge: { slug: orbit-keeper, name: Orbit Keeper, icon: orbit, description: Finished "How things move" }
+        lessons:
+          - { slug: what-gravity-does, title: What gravity does, summary: "Gravity holds planets in orbit and pulls everything toward everything else." }
+          - { slug: keplers-laws, title: "Orbits and Kepler's laws", summary: "Orbits are ellipses, and planets speed up near the Sun." }
+          - { slug: tides, title: Tides, summary: "How the Moon and Sun stretch Earth's oceans twice a day." }
+          - { slug: why-planets-are-round, title: Why planets are round, summary: "When something is big enough, its own gravity pulls it into a ball." }
+
+      - slug: moons-and-rings
+        title: Moons and rings
+        scenes: Io's volcanoes; Enceladus geysers; the ring plane and the Cassini Division
+        badge: { slug: ring-explorer, name: Ring Explorer, icon: circle-dot, description: Finished "Moons and rings" }
+        lessons:
+          - { slug: galilean-moons, title: "Jupiter's Galilean moons", summary: "Io, Europa, Ganymede and Callisto: four very different worlds." }
+          - { slug: titan-and-enceladus, title: Titan and Enceladus, summary: "Saturn's moons with methane seas and an ocean that sprays into space." }
+          - { slug: saturns-rings, title: "How Saturn's rings work", summary: "Billions of ice chunks, shepherd moons, and gaps carved by gravity." }
+          - { slug: moons-of-uranus-and-neptune, title: Moons of Uranus and Neptune, summary: "Miranda's cliffs and Triton, the moon that orbits backwards." }
+
+      - slug: missions
+        title: Missions and exploration
+        scenes: Voyager trajectories replayed; rover landing sites; telescope orbits
+        badge: { slug: mission-control, name: Mission Control, icon: rocket, description: Finished "Missions and exploration" }
+        lessons:
+          - { slug: gravity-assists, title: How we get there (gravity assists), summary: "Borrowing speed from planets to cross the solar system." }
+          - { slug: voyagers-journey, title: "Voyager's journey", summary: "From the Grand Tour to one light-day from Earth." }
+          - { slug: rovers-on-mars, title: Rovers on Mars, summary: "Sojourner to Perseverance: robots searching for signs of ancient life." }
+          - { slug: hubble-and-webb, title: Hubble and Webb, summary: "Two space telescopes, two kinds of light, and why they orbit where they do." }
+
+      - slug: light-and-telescopes
+        title: Light and telescopes
+        scenes: A light pulse racing from the Sun to each planet with timers; spectra on stars
+        badge: { slug: light-catcher, name: Light Catcher, icon: sparkles, description: Finished "Light and telescopes" }
+        lessons:
+          - { slug: what-light-is, title: What light is, summary: "Waves of energy, from radio to gamma rays, and the sliver our eyes see." }
+          - { slug: speed-of-light, title: The speed of light and the light-year, summary: "Looking out into space is looking back in time." }
+          - { slug: spectra, title: What colours and spectra tell us, summary: "Reading a star's temperature and ingredients from its light." }
+          - { slug: how-telescopes-work, title: How telescopes see further, summary: "Bigger mirrors, sharper eyes, and telescopes above the air." }
+
+  - slug: navigator
+    title: Navigator
+    tagline: Upper intermediate
+    audience: Some numbers and ratios.
+    scale: Nearby stars and the Milky Way
+    modules:
+      - slug: lives-of-stars
+        title: Lives of stars
+        scenes: Orion Nebula fly-in; an H-R diagram linked to real stars; a star's life sped up
+        badge: { slug: stellar-life, name: Stellar Life, icon: star, description: Finished "Lives of stars" }
+        lessons:
+          - { slug: star-birth, title: Star birth in nebulae, summary: "Clouds of gas and dust collapse to light new stars." }
+          - { slug: hr-diagram, title: The H-R diagram, summary: "The chart that sorts every star by brightness and temperature." }
+          - { slug: red-giants-white-dwarfs, title: Red giants and white dwarfs, summary: "What will happen to the Sun." }
+          - { slug: supernovae, title: Supernovae, summary: "How massive stars explode and spread the elements we are made of." }
+          - { slug: neutron-stars, title: Neutron stars and pulsars, summary: "City-sized stars that spin hundreds of times a second." }
+
+      - slug: black-holes
+        title: Black holes
+        scenes: Lensing around a black hole; stars orbiting Sgr A* replayed over 20 years
+        badge: { slug: event-horizon, name: Event Horizon, icon: circle-dot, description: Finished "Black holes" }
+        lessons:
+          - { slug: what-a-black-hole-is, title: What a black hole is, summary: "Gravity so strong that not even light escapes." }
+          - { slug: event-horizon-lesson, title: The event horizon, summary: "The point of no return, and what happens near it." }
+          - { slug: sagittarius-a-star, title: Sagittarius A* at the galaxy's centre, summary: "Watching stars orbit a black hole four million times the Sun's mass." }
+          - { slug: photographing-a-black-hole, title: How we photographed one, summary: "The Event Horizon Telescope: a camera the size of Earth." }
+
+      - slug: exoplanets
+        title: Exoplanets
+        scenes: A transit light curve drawn live; the habitable-zone overlay
+        badge: { slug: planet-hunter, name: Planet Hunter, icon: telescope, description: Finished "Exoplanets" }
+        lessons:
+          - { slug: finding-exoplanets, title: How we find them (transits and wobbles), summary: "Spotting planets by the dimming and wobbling of their stars." }
+          - { slug: habitable-zone, title: The habitable zone, summary: "Where a planet could keep liquid water on its surface." }
+          - { slug: trappist-1, title: TRAPPIST-1, summary: "Seven Earth-sized planets around one small red star." }
+          - { slug: search-for-life, title: The search for life, summary: "Biosignatures, atmospheres and what Webb can smell." }
+
+      - slug: the-milky-way
+        title: The Milky Way
+        scenes: Zoom out from the Sun to the whole spiral; the Sun's orbit around the centre
+        badge: { slug: galactic-citizen, name: Galactic Citizen, icon: sparkles, description: Finished "The Milky Way" }
+        lessons:
+          - { slug: shape-of-our-galaxy, title: Shape of our galaxy, summary: "A barred spiral of hundreds of billions of stars." }
+          - { slug: where-we-are, title: Where we are in it, summary: "About 26,000 light-years from the centre, in a minor spiral arm." }
+          - { slug: star-clusters, title: Star clusters, summary: "Young open clusters and ancient globular clusters." }
+          - { slug: galactic-year, title: The galactic year, summary: "The Sun's 230-million-year lap around the Milky Way." }
+
+  - slug: astrophysicist
+    title: Astrophysicist
+    tagline: Advanced
+    audience: Algebra and real data.
+    scale: Galaxies and the whole universe
+    modules:
+      - slug: galaxies
+        title: Galaxies
+        scenes: Milky Way and Andromeda collision; cosmic web fly-through
+        badge: { slug: galaxy-mapper, name: Galaxy Mapper, icon: sparkles, description: Finished "Galaxies" }
+        lessons:
+          - { slug: types-of-galaxies, title: Types of galaxies, summary: "Spirals, ellipticals and irregulars, and how they formed." }
+          - { slug: andromeda-merger, title: Andromeda and the coming merger, summary: "Our neighbour is approaching. What the data now says." }
+          - { slug: local-group, title: The Local Group, summary: "The Milky Way's neighbourhood of more than 80 galaxies." }
+          - { slug: cosmic-web, title: Clusters and the cosmic web, summary: "The largest structures in the universe." }
+
+      - slug: relativity
+        title: Relativity and time
+        scenes: A near-light-speed trip with two clocks; lensed galaxies; merging black holes
+        badge: { slug: time-traveler, name: Time Traveler, icon: atom, description: Finished "Relativity and time" }
+        lessons:
+          - { slug: special-relativity, title: Special relativity basics, summary: "Why the speed of light is the same for everyone." }
+          - { slug: time-dilation, title: The near-light-speed journey (time dilation), summary: "Moving clocks run slow, and the twin who stays home ages more." }
+          - { slug: gravitational-lensing, title: Gravity bends light (lensing), summary: "Mass curves space, and light follows the curve." }
+          - { slug: gravitational-waves, title: Gravitational waves, summary: "Ripples in spacetime from colliding black holes." }
+
+      - slug: cosmology
+        title: Cosmology
+        scenes: Galaxies receding with redshift colours; the CMB sky; rotation curves
+        badge: { slug: cosmologist, name: Cosmologist, icon: atom, description: Finished "Cosmology" }
+        lessons:
+          - { slug: expanding-universe, title: "The expanding universe and Hubble's law", summary: "Farther galaxies recede faster." }
+          - { slug: redshift, title: Redshift, summary: "How stretched light measures distance and time." }
+          - { slug: big-bang-and-cmb, title: The Big Bang and the cosmic microwave background, summary: "The universe's baby picture, 380,000 years after it began." }
+          - { slug: dark-matter, title: Dark matter, summary: "The unseen mass that holds galaxies together." }
+          - { slug: dark-energy, title: Dark energy, summary: "Why the expansion of the universe is speeding up." }
+
+      - slug: edge-of-knowledge
+        title: The edge of knowledge
+        scenes: Light-travel spheres out to the observable edge; your own tour recorded with Nova
+        badge: { slug: edge-walker, name: Edge Walker, icon: globe, description: Finished "The edge of knowledge" }
+        lessons:
+          - { slug: observable-universe, title: The observable universe and beyond, summary: "Why we can see 46 billion light-years in every direction." }
+          - { slug: how-the-universe-may-end, title: How the universe may end, summary: "Big Freeze, Big Rip or Big Crunch." }
+          - { slug: open-questions, title: Open questions, summary: "What astronomers still don't know." }
+          - { slug: capstone-tour, title: "Capstone: build your own tour", summary: "Record a guided tour of the universe with Nova." }
+
+special_badges:
+  # Level titles: earned when every module badge of the level is earned (level tests come later).
+  - { slug: title-stargazer, name: Stargazer, kind: level, icon: star, rule: { type: level, level: stargazer }, description: Earned all four Stargazer module badges }
+  - { slug: title-explorer, name: Explorer, kind: level, icon: rocket, rule: { type: level, level: explorer }, description: Earned all four Explorer module badges }
+  - { slug: title-navigator, name: Navigator, kind: level, icon: orbit, rule: { type: level, level: navigator }, description: Earned all four Navigator module badges }
+  - { slug: title-astrophysicist, name: Astrophysicist, kind: level, icon: atom, rule: { type: level, level: astrophysicist }, description: Earned all four Astrophysicist module badges }
+
+  - { slug: first-light, name: First Light, icon: sparkles, xp: 25, rule: { type: lessons, count: 1 }, description: Finish your first lesson }
+  - { slug: perfect-orbit, name: Perfect Orbit, icon: target, xp: 25, rule: { type: perfect, count: 1 }, description: Score 100% on a quiz }
+  - { slug: week-in-orbit, name: Week in Orbit, icon: flame, xp: 25, rule: { type: streak, days: 7 }, description: Learn 7 days in a row }
+  - { slug: month-in-orbit, name: Month in Orbit, icon: flame, xp: 100, rule: { type: streak, days: 30 }, description: Learn 30 days in a row }
+  - { slug: year-in-orbit, name: Year in Orbit, icon: flame, xp: 500, rule: { type: streak, days: 365 }, description: Learn 365 days in a row }
+  - { slug: grand-tour, name: Grand Tour, icon: orbit, xp: 25, rule: { type: planets, count: 8 }, description: Visit all 8 planets in the explorer }
+  - { slug: moon-collector, name: Moon Collector, icon: moon, xp: 25, rule: { type: moons, count: 20 }, description: Visit 20 moons in the explorer }
+  - { slug: curious-mind, name: Curious Mind, icon: message-circle, xp: 25, rule: { type: nova, count: 50 }, description: Ask Nova 50 questions }
+  - { slug: deep-field, name: Deep Field, icon: telescope, rule: { type: soon }, description: Visit 10 galaxies }
+  - { slug: light-traveler, name: Light Traveler, icon: zap, rule: { type: soon }, description: Complete the near-light-speed journey }
+  - { slug: night-sky-live, name: Night Sky Live, icon: eye, rule: { type: soon }, description: Watch a live sky event in the app }
+  - { slug: tour-guide, name: Tour Guide, icon: share, rule: { type: soon }, description: Share a capstone tour that 10 people play }

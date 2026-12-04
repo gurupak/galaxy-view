@@ -20,12 +20,15 @@ export async function SiteHeader() {
           <Link href="/explore">Explore</Link>
         </Button>
         <Button asChild variant="ghost" size="sm" className="hidden text-white/70 sm:inline-flex">
-          <Link href="/#courses">Courses</Link>
+          <Link href="/courses">Courses</Link>
         </Button>
         {session ? (
           <>
             <Button asChild variant="ghost" size="sm" className="text-white/70">
               <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="hidden text-white/70 sm:inline-flex">
+              <Link href="/profile">Profile</Link>
             </Button>
             <form action={signOutAction}>
               <Button variant="outline" size="sm">Sign out</Button>

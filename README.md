@@ -76,6 +76,19 @@ The Next.js app calls it through `src/app/api/nova/[...path]/route.ts`, which sw
 - **Guardrails.** Before the model: a length cap, per-minute and daily limits, prompt-injection patterns and email/phone redaction (code), then a topic and safety classifier that runs before Nova starts. During the run: four validated tools (reference facts, fly to, set time, reset view), at most 8 scene commands and 6 turns. After the model: a link allow-list (code) and a grounding check against the NASA facts Nova looked up. A rejected answer is retracted and regenerated once, then replaced with an honest "I'd rather not guess". Trips are logged in `nova_flag`.
 - **Grounding.** Phase 1 uses exact NASA fact sheet values (`backend/src/galaxy_backend/nova/facts.py`) and a strict system prompt. The pgvector source library with citations is phase 2.
 
+## Courses, progress and badges
+
+The course is 4 levels, 16 modules and 66 lessons (`/courses`). Level 1, Stargazer, is fully written: 16 lessons, each with a hook, explain cards, an explorer task, a 5-question quiz, a recap and sources (NASA, NSSDCA fact sheets, IAU, OpenStax Astronomy 2e). Levels 2 to 4 are outlined and show as "coming soon".
+
+- **Content is code.** `backend/content/curriculum/curriculum.yaml` holds the outline, badges and XP values; each written lesson is `backend/content/curriculum/lessons/<slug>.yaml`. Adding a lesson file makes it live; the backend checks every file at startup (`uv run pytest` also checks scene targets).
+- **Lessons in 3D.** Every lesson can run on its own page or inside the explorer (`/explore?lesson=<slug>`), where each beat moves the camera and the "Your turn" task is checked from the camera live.
+- **Server-side grading.** Quiz answers never reach the browser. Passing (70%) completes the lesson and awards XP once (`learn_xp_event` is an idempotent ledger), module badges, level titles and special badges (First Light, Perfect Orbit, streaks, Grand Tour, Moon Collector, Curious Mind). Deep Field, Light Traveler, Night Sky Live and Tour Guide are listed as coming soon.
+- **Live progress.** Changes publish `pg_notify` inside the same transaction, so only committed awards go out. Each API process LISTENs on `DATABASE_URL_UNPOOLED` (Neon's pooler drops LISTEN) and streams events over SSE at `/learn/me/stream`; the dashboard, profile and XP/badge toasts update on every open tab.
+- **Guests** get the catalogue and the preview lesson (`earth-in-space`), keyed by their `gv_anon` cookie. At sign-up Better Auth writes `guest_claim`, and the first backend call for the new account replays the guest's lessons, so they start with XP and First Light.
+- **Discoveries.** Members' visits to planets and moons in the explorer are recorded for XP and exploration badges.
+
+The browser calls `src/app/api/learn/[...path]/route.ts` (same pattern as Nova's proxy). Tables are `learn_*` and are created on backend startup.
+
 ## Data refresh scripts
 
 | Script | What it does |

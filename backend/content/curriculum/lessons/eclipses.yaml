@@ -1,0 +1,77 @@
+slug: eclipses
+hook:
+  caption: "The Sun is about 400 times wider than the Moon, and about 400 times farther away. That coincidence gives us total solar eclipses."
+  scene:
+    - { type: fly_to, target: moon }
+    - { type: set_time, speed: "1 hour/s" }
+cards:
+  - title: Shadows in space
+    body: |
+      Earth and the Moon both cast long shadows into space, pointing away from the Sun. An **eclipse** happens when the Sun, Earth and Moon line up so that one body passes through the other's shadow.
+
+      In a **solar eclipse**, the Moon passes between the Sun and Earth, and its shadow falls on Earth. In a **lunar eclipse**, Earth passes between the Sun and the Moon, and Earth's shadow falls on the Moon.
+  - title: Solar eclipses
+    body: |
+      Solar eclipses can only happen at **new Moon**. If the Moon covers the Sun completely, it's a **total eclipse**: the sky goes dark, stars appear, and the Sun's glowing **corona** shows around the black disc. Totality lasts at most about **7.5 minutes**, and only along a narrow path on Earth.
+
+      When the Moon is a little farther away, it looks too small to cover the Sun, leaving a bright ring: an **annular eclipse**. Elsewhere, people see a **partial eclipse**.
+
+      **Never look at the Sun without proper eclipse glasses** (ISO 12312-2), except during the brief moment of totality. Sunglasses are not enough.
+  - title: Lunar eclipses
+    body: |
+      Lunar eclipses happen at **full Moon**. Anyone on the night side of Earth can see one, and they are **safe to watch** with your bare eyes.
+
+      During a total lunar eclipse the Moon doesn't vanish: it turns a coppery **red**. Sunlight bending through Earth's atmosphere is filtered red, the same light that colours sunrises and sunsets, and it gently lights the Moon. That's why it's sometimes called a **blood Moon**.
+  - title: Why not every month?
+    body: |
+      There's a new Moon and a full Moon every month, but not an eclipse every month. The Moon's orbit is tilted about **5 degrees** compared with Earth's orbit around the Sun, so most months the Moon's shadow passes above or below Earth, and Earth's shadow misses the Moon.
+
+      Eclipses happen only when a new or full Moon falls close to where the two orbits cross. That lines up during **eclipse seasons** about twice a year, giving at least **two solar eclipses** somewhere on Earth every year. The next total solar eclipse is on **2 August 2027**, crossing Spain, North Africa and the Middle East.
+explore:
+  task: "Fly to the Moon and set time to 1 hour per second. Watch it move between Earth and the Sun at new Moon."
+  hint: "Pick the Moon from Earth's moon list."
+  goal: { type: focus, target: moon }
+  scene:
+    - { type: fly_to, target: moon }
+    - { type: set_time, speed: "1 hour/s" }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "In a solar eclipse, which body is in the middle?"
+    options: ["The Sun", "Earth", "The Moon", "Mars"]
+    answer: 2
+    explanation: "The Moon passes between the Sun and Earth, casting its shadow on Earth."
+  - id: q2
+    kind: choice
+    prompt: "At which phase can a lunar eclipse happen?"
+    options: ["New Moon", "First quarter", "Full Moon", "Any phase"]
+    answer: 2
+    explanation: "Lunar eclipses need Earth between the Sun and Moon, which only happens at full Moon."
+  - id: q3
+    kind: truefalse
+    prompt: "It's safe to watch a lunar eclipse without special glasses."
+    answer: true
+    explanation: "A lunar eclipse is just the Moon in Earth's shadow: completely safe to watch."
+  - id: q4
+    kind: choice
+    prompt: "Why does the Moon turn red during a total lunar eclipse?"
+    options: ["It heats up and glows", "Red sunlight bends through Earth's atmosphere onto it", "Mars reflects light onto it", "Its rocks are red"]
+    answer: 1
+    explanation: "Earth's atmosphere filters and bends sunlight, letting mostly red light reach the Moon."
+  - id: q5
+    kind: choice
+    prompt: "Why isn't there an eclipse every month?"
+    options: ["The Moon's orbit is tilted about 5° to Earth's", "The Sun moves too fast", "Clouds block most of them", "The Moon only orbits Earth twice a year"]
+    answer: 0
+    explanation: "The tilt means the shadows usually miss. Eclipses need a new or full Moon near where the orbits cross."
+recap:
+  - "Solar eclipse: the Moon blocks the Sun (only at new Moon). Never look without proper eclipse glasses."
+  - "Lunar eclipse: Earth's shadow covers the Moon (only at full Moon), turning it red. Safe to watch."
+  - "The Moon's 5° orbital tilt is why eclipses happen only in eclipse seasons, not every month."
+sources:
+  - { title: "NASA Science: Eclipses", url: "https://science.nasa.gov/eclipses/" }
+  - { title: "NASA Eclipse Web Site (Fred Espenak): future total solar eclipses", url: "https://eclipse.gsfc.nasa.gov/solar.html" }
+  - { title: "OpenStax Astronomy 2e, 4.7 Eclipses of the Sun and Moon", url: "https://openstax.org/books/astronomy-2e/pages/4-7-eclipses-of-the-sun-and-moon" }
+ask_nova:
+  - "Will total solar eclipses happen forever?"
+  - "What can scientists learn during a total eclipse?"

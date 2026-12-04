@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -137,6 +138,18 @@ def _finish_turn(user_id: str, conversation_id: uuid.UUID, question: str, answer
         return _questions_left(u)
 
 
+def _count_for_badges(user_id: str) -> None:
+    """Curious Mind badge (ask Nova 50 questions). Runs after the answer, off the request path."""
+    from ..learn import engine
+
+    try:
+        with session() as db:
+            engine.on_nova_question(db, user_id)
+            db.commit()
+    except Exception:  # noqa: BLE001 - a badge check must never break Nova
+        log.exception("badge check after a Nova question failed")
+
+
 # ---------- answer cache ----------
 
 
@@ -188,6 +201,7 @@ async def _stream_answer(user_id: str, req: ChatRequest, question: str, conversa
         left = None
         if turn.answer:
             left = await run_in_threadpool(_finish_turn, user_id, conversation_id, question, turn.answer, turn.blocked, turn.tokens)
+            asyncio.get_running_loop().run_in_executor(None, _count_for_badges, user_id)
     if left is not None:
         yield _sse("done", {"questions_left": left})
 

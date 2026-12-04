@@ -1,0 +1,78 @@
+slug: asteroids-and-comets
+hook:
+  caption: "In films, spaceships dodge through crowded asteroid fields. The real asteroid belt is so empty you'd be lucky to see one."
+  scene:
+    - { type: reset_view }
+    - { type: fly_to, target: mars }
+cards:
+  - title: Leftovers from the beginning
+    body: |
+      The solar system formed about **4.6 billion years ago** from a spinning cloud of gas and dust. Most of the material became the Sun and planets, but plenty of smaller pieces were left over. **Asteroids** and **comets** are those leftovers, and studying them is like reading the solar system's oldest records.
+  - title: Asteroids
+    body: |
+      **Asteroids** are rocky or metallic bodies, from a few metres to hundreds of kilometres across. Most orbit in the **asteroid belt** between **Mars** and **Jupiter**. Jupiter's strong gravity stirred that region up and kept it from forming a planet.
+
+      The belt holds millions of asteroids, but they're spread so thinly that spacecraft fly through without trouble. All of them together have **less mass than our Moon**.
+
+      Some asteroids come close to Earth. In **2022**, NASA's **DART** spacecraft deliberately crashed into a small asteroid moon called **Dimorphos** and shortened its orbit by about **32 minutes**: the first test of nudging an asteroid off course.
+  - title: Comets
+    body: |
+      **Comets** are "**dirty snowballs**": lumps of ice, dust and rock a few kilometres across. They come from the cold outer solar system: the **Kuiper Belt** beyond Neptune and the much more distant **Oort Cloud**.
+
+      When a comet's orbit brings it close to the Sun, its ice turns to gas, releasing dust. That makes a glowing cloud around it (the **coma**) and long **tails** that can stretch millions of kilometres. The famous **Halley's Comet** returns about every **76 years**; it was last here in 1986 and will be back in **2061**.
+  - title: Tails point away from the Sun
+    body: |
+      A comet's tail doesn't trail behind it like smoke from a train. It always points **away from the Sun**, pushed by sunlight and the **solar wind**. So when a comet heads back out to the cold, it travels **tail first**.
+
+      Most comets have **two tails**: a straight, bluish **ion tail** of gas blown by the solar wind, and a broader, curved, whitish **dust tail** pushed by sunlight.
+explore:
+  task: "Fly to Mars, then out toward Jupiter, crossing the asteroid belt between them. Finish at Jupiter."
+  hint: "Zoom out between Mars and Jupiter to see the belt's scattered rocks."
+  goal: { type: focus, target: jupiter }
+  scene:
+    - { type: fly_to, target: mars }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Where is the main asteroid belt?"
+    options: ["Between Earth and Mars", "Between Mars and Jupiter", "Beyond Neptune", "Around the Sun's equator, inside Mercury"]
+    answer: 1
+    explanation: "Most asteroids orbit between Mars and Jupiter."
+  - id: q2
+    kind: truefalse
+    prompt: "Spacecraft have to dodge constantly to get through the asteroid belt."
+    answer: false
+    explanation: "Asteroids are spread so thinly that spacecraft cross the belt without trouble."
+  - id: q3
+    kind: choice
+    prompt: "Which way does a comet's tail point?"
+    options: ["Behind the comet, opposite its direction of travel", "Toward the Sun", "Away from the Sun", "Toward Earth"]
+    answer: 2
+    explanation: "The solar wind and sunlight push the tail away from the Sun, whichever way the comet moves."
+  - id: q4
+    kind: choice
+    prompt: "What did NASA's DART mission do in 2022?"
+    options: ["Landed on a comet", "Changed an asteroid's orbit by crashing into it", "Brought asteroid dust to Earth", "Photographed Halley's Comet"]
+    answer: 1
+    explanation: "DART hit Dimorphos and shortened its orbit by about 32 minutes."
+  - id: q5
+    kind: estimate
+    prompt: "Halley's Comet returns about every how many years?"
+    answer: 76
+    tolerance: 0.08
+    min: 0
+    max: 200
+    step: 1
+    unit: "years"
+    explanation: "About every 76 years. It's due back in 2061."
+recap:
+  - "Asteroids are rocky leftovers, mostly in the belt between Mars and Jupiter; together they weigh less than the Moon."
+  - "Comets are icy 'dirty snowballs' from the Kuiper Belt and Oort Cloud that grow tails near the Sun."
+  - "Comet tails always point away from the Sun; DART showed we can nudge an asteroid's orbit."
+sources:
+  - { title: "NASA Science: Asteroids", url: "https://science.nasa.gov/solar-system/asteroids/" }
+  - { title: "NASA Science: Comets", url: "https://science.nasa.gov/solar-system/comets/" }
+  - { title: "NASA: DART mission results", url: "https://science.nasa.gov/mission/dart/" }
+ask_nova:
+  - "Could an asteroid hit Earth?"
+  - "What is the Oort Cloud?"

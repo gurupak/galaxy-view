@@ -1,0 +1,82 @@
+slug: rocky-planets
+hook:
+  caption: "Four small worlds huddle close to the Sun. One is baked, one is smothered, one is home, and one is rusty red."
+  scene:
+    - { type: reset_view }
+    - { type: fly_to, target: mercury }
+cards:
+  - title: Mercury, the speedster
+    body: |
+      **Mercury** is the smallest planet and the closest to the Sun. It races around in just **88 days**, the shortest year of any planet.
+
+      With almost no atmosphere to hold heat, it swings from about **430 °C** in the day to about **−180 °C** at night. It has **no moons** and a heavily cratered surface that looks a lot like our Moon's.
+    scene:
+      - { type: fly_to, target: mercury }
+  - title: Venus, the hothouse
+    body: |
+      **Venus** is almost Earth's twin in size, but it's the **hottest planet**, about **465 °C** everywhere, hot enough to melt lead. Its thick atmosphere of **carbon dioxide** traps heat in a runaway **greenhouse effect**, and its clouds are made of **sulfuric acid**.
+
+      Venus spins **backwards** compared with most planets, and so slowly that one spin (**243 Earth days**) takes longer than its year (**225 days**). It's the brightest planet in our sky, often called the morning or evening star.
+    scene:
+      - { type: fly_to, target: venus }
+  - title: Earth, the water world
+    body: |
+      **Earth** is the largest rocky planet and the only one with **liquid water oceans** on its surface and **life**. Its atmosphere is mostly **nitrogen (78%)** and **oxygen (21%)**.
+
+      Earth is also geologically alive: **plate tectonics** slowly moves continents, builds mountains and recycles its crust. It has one large moon.
+    scene:
+      - { type: fly_to, target: earth }
+  - title: Mars, the red planet
+    body: |
+      **Mars** is about half Earth's width. It's red because its dusty surface is rich in **iron oxide**, rust. Its air is very thin, mostly carbon dioxide, and the average temperature is about **−65 °C**.
+
+      Mars has **Olympus Mons**, the tallest volcano in the solar system (about three times the height of Mount Everest), and a canyon, **Valles Marineris**, as long as the United States is wide. Dry riverbeds and lake beds show that **water once flowed** there. It has two tiny moons, **Phobos** and **Deimos**, and a year of **687 days**.
+    scene:
+      - { type: fly_to, target: mars }
+explore:
+  task: "Visit all four rocky planets: Mercury, Venus, Earth and Mars. Finish at Mars."
+  hint: "Use the planet list to hop from one to the next."
+  goal: { type: focus, target: mars }
+  scene:
+    - { type: fly_to, target: mercury }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Which is the hottest planet?"
+    options: ["Mercury, the closest to the Sun", "Venus", "Earth", "Mars"]
+    answer: 1
+    explanation: "Venus, at about 465 °C, because its thick carbon dioxide atmosphere traps heat. Mercury has almost no atmosphere to hold heat in."
+  - id: q2
+    kind: order
+    prompt: "Put the rocky planets in order from the Sun outward."
+    options: ["Mercury", "Venus", "Earth", "Mars"]
+    explanation: "Mercury, Venus, Earth, Mars."
+  - id: q3
+    kind: choice
+    prompt: "Why is Mars red?"
+    options: ["It is very hot", "Its surface is rich in iron oxide (rust)", "It reflects light from Jupiter", "It is covered in red plants"]
+    answer: 1
+    explanation: "Iron-rich dust that has oxidised (rusted) covers Mars."
+  - id: q4
+    kind: truefalse
+    prompt: "A day on Venus (one spin) is longer than its year."
+    answer: true
+    explanation: "Venus takes 243 Earth days to spin once but only 225 days to orbit the Sun."
+  - id: q5
+    kind: choice
+    prompt: "Which planet has the shortest year?"
+    options: ["Mercury", "Venus", "Earth", "Mars"]
+    answer: 0
+    explanation: "Mercury orbits the Sun in just 88 days."
+recap:
+  - "Mercury: smallest, fastest (88-day year), no air, wild temperature swings."
+  - "Venus: hottest planet (about 465 °C) under a thick CO₂ atmosphere; spins slowly backwards."
+  - "Earth has liquid oceans and life; Mars is a cold, rusty desert where water once flowed."
+sources:
+  - { title: "NASA Science: Mercury", url: "https://science.nasa.gov/mercury/facts/" }
+  - { title: "NASA Science: Venus", url: "https://science.nasa.gov/venus/venus-facts/" }
+  - { title: "NASA Science: Mars", url: "https://science.nasa.gov/mars/facts/" }
+  - { title: "NASA NSSDCA Planetary Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/" }
+ask_nova:
+  - "Could humans ever live on Mars?"
+  - "Was Venus ever like Earth?"

@@ -19,10 +19,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const response = NextResponse.next();
-  if (!signedIn && !request.cookies.has(ANON_COOKIE)) {
-    response.cookies.set(ANON_COOKIE, crypto.randomUUID(), { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 180 });
-  }
+  if (signedIn || request.cookies.has(ANON_COOKIE)) return NextResponse.next();
+  // A new guest: the id goes on the request too, so this very render (e.g. /courses) can use it.
+  const anon = crypto.randomUUID();
+  request.cookies.set(ANON_COOKIE, anon);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  response.cookies.set(ANON_COOKIE, anon, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 180 });
   return response;
 }
 

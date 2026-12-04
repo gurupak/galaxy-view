@@ -1,0 +1,81 @@
+slug: what-the-sun-is
+hook:
+  caption: "Every star you see at night is a sun. This one just happens to be ours, and it's close enough to warm your face."
+  scene:
+    - { type: fly_to, target: sun }
+cards:
+  - title: A star, up close
+    body: |
+      The Sun is a **star**: a giant ball of hot, glowing gas held together by its own gravity. It is the only star close enough for us to see its surface in detail.
+
+      It is about **1.39 million km** across, about **109 times** Earth's width. You could fit around **1.3 million Earths** inside it. And it holds **99.8%** of all the mass in the solar system; everything else, Jupiter included, is crumbs.
+    scene:
+      - { type: fly_to, target: sun }
+  - title: What it's made of
+    body: |
+      The Sun is mostly **hydrogen** (about **73%** of its mass) and **helium** (about **25%**), with small amounts of heavier elements such as oxygen, carbon and iron.
+
+      It's so hot that the gas is a **plasma**: atoms have had electrons stripped off. The visible surface, the **photosphere**, is about **5,500 °C**. Above it, the thin outer atmosphere, the **corona**, is strangely far hotter, over **1 million °C**, a puzzle scientists are still working on.
+  - title: The fusion engine
+    body: |
+      Deep in the **core**, the temperature is about **15 million °C** and the pressure is immense. There, hydrogen nuclei smash together and fuse into helium. This is **nuclear fusion**, and every fusion releases a little energy.
+
+      Each second the Sun turns about **4 million tonnes** of its mass into energy. That sounds like a lot, but the Sun is so big it has been doing this for **4.6 billion years** and has fuel for roughly **5 billion more**.
+  - title: An ordinary star
+    body: |
+      The Sun is a **yellow dwarf**, a middle-sized, middle-aged star (astronomers call its type **G2V**). Many stars are smaller and cooler; some are hundreds of times bigger.
+
+      It isn't really yellow, either. Seen from space, sunlight is **white**: a mix of all colours. It only looks yellowish from the ground because our air scatters some blue light out of the beam, which is also why the sky is blue.
+
+      **Never look straight at the Sun**, even briefly. Its light can permanently damage your eyes.
+explore:
+  task: "Fly to the Sun in the explorer and look at the glowing surface and flares up close."
+  hint: "Click the Sun, or press reset and pick it from the list."
+  goal: { type: focus, target: sun }
+  scene:
+    - { type: fly_to, target: sun }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "What kind of object is the Sun?"
+    options: ["A planet", "A star", "A burning ball of coal", "A giant moon"]
+    answer: 1
+    explanation: "The Sun is a star, a ball of hot plasma powered by nuclear fusion."
+  - id: q2
+    kind: choice
+    prompt: "What powers the Sun?"
+    options: ["Burning gas like a fire", "Nuclear fusion of hydrogen into helium", "Lightning storms", "Heat left over from Earth"]
+    answer: 1
+    explanation: "In its core, hydrogen fuses into helium, releasing energy."
+  - id: q3
+    kind: estimate
+    prompt: "About how many Earths could fit inside the Sun, in millions?"
+    answer: 1.3
+    tolerance: 0.25
+    min: 0
+    max: 5
+    step: 0.1
+    unit: "million Earths"
+    explanation: "About 1.3 million Earths would fit inside the Sun."
+  - id: q4
+    kind: truefalse
+    prompt: "The Sun's outer atmosphere, the corona, is hotter than its visible surface."
+    answer: true
+    explanation: "The corona is over a million °C, while the photosphere is about 5,500 °C."
+  - id: q5
+    kind: choice
+    prompt: "What colour is sunlight when seen from space?"
+    options: ["Yellow", "Orange", "White", "Blue"]
+    answer: 2
+    explanation: "Sunlight is white, a mix of all colours. Our atmosphere makes it look yellowish from the ground."
+recap:
+  - "The Sun is a star: a ball of hydrogen and helium plasma, 109 times wider than Earth, holding 99.8% of the solar system's mass."
+  - "Nuclear fusion in its 15-million-degree core turns hydrogen into helium and releases energy."
+  - "It's 4.6 billion years old, about halfway through its life. Never look straight at it."
+sources:
+  - { title: "NASA Science: Sun facts", url: "https://science.nasa.gov/sun/facts/" }
+  - { title: "NASA NSSDCA Sun Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" }
+  - { title: "OpenStax Astronomy 2e, 15.1 The Structure and Composition of the Sun", url: "https://openstax.org/books/astronomy-2e/pages/15-1-the-structure-and-composition-of-the-sun" }
+ask_nova:
+  - "What will happen to the Sun when it runs out of fuel?"
+  - "Why is the corona hotter than the surface?"

@@ -1,0 +1,89 @@
+slug: why-we-have-seasons
+hook:
+  caption: "In January, Earth is closer to the Sun than in July. So why is January winter in London and summer in Sydney?"
+  scene:
+    - { type: reset_view }
+    - { type: set_time, speed: "1 month/s" }
+cards:
+  - title: A tilted planet
+    body: |
+      Earth's axis isn't straight up and down compared with its orbit. It's tilted by about **23.4 degrees**, and it stays pointing the same way in space (toward **Polaris**, the North Star) all year.
+
+      So for part of the year the **Northern Hemisphere** leans toward the Sun, and six months later the **Southern Hemisphere** does.
+    scene:
+      - { type: fly_to, target: earth }
+  - title: Direct light, long days
+    body: |
+      The hemisphere tilted toward the Sun gets **summer** for two reasons:
+
+      **Steeper sunlight.** The Sun climbs higher in the sky, so its light hits the ground more directly and each square metre gets more energy. (Shine a torch straight down and then at a slant: the slanted beam spreads out and looks dimmer.)
+
+      **Longer days.** The Sun is up for more hours, so there's more time to warm up and less night to cool down.
+
+      The hemisphere tilted away gets low, slanting light and short days: **winter**.
+  - title: It's not about distance
+    body: |
+      Earth's orbit is very nearly a circle. Our closest point to the Sun, **perihelion**, comes in early **January** (about **147 million km**). The farthest, **aphelion**, is in early **July** (about **152 million km**).
+
+      If distance caused seasons, the whole planet would have summer at the same time. Instead, **the hemispheres have opposite seasons**: when it's summer in Canada, it's winter in Argentina.
+  - title: Solstices and equinoxes
+    body: |
+      Around **21 June** and **21 December** come the **solstices**, when one hemisphere is tipped most toward the Sun: the longest day of the year for one half of the world and the shortest for the other.
+
+      Around **20 March** and **22 September** come the **equinoxes**, when neither hemisphere leans toward the Sun and day and night are roughly equal everywhere.
+
+      Other planets have seasons too. **Uranus**, tipped right over on its side, has seasons that each last about **21 years**.
+    scene:
+      - { type: fly_to, target: uranus }
+explore:
+  task: "Fly to Earth, set time to 1 month per second, and watch a full year. Notice the axis keeps pointing the same way while Earth goes around."
+  hint: "Zoom out a little from Earth so you can see the Sun's direction change over the year."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: fly_to, target: earth }
+    - { type: set_time, speed: "1 month/s" }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "What is the main cause of Earth's seasons?"
+    options: ["Earth's changing distance from the Sun", "The tilt of Earth's axis", "The Sun getting hotter and cooler", "The Moon's orbit"]
+    answer: 1
+    explanation: "The 23.4° tilt changes how directly sunlight hits each hemisphere and how long its days are."
+  - id: q2
+    kind: truefalse
+    prompt: "Earth is closest to the Sun in early January."
+    answer: true
+    explanation: "Perihelion is in early January, about 147 million km away, during northern winter."
+  - id: q3
+    kind: choice
+    prompt: "When it's summer in the Northern Hemisphere, what season is it in the Southern Hemisphere?"
+    options: ["Summer", "Spring", "Winter", "Autumn"]
+    answer: 2
+    explanation: "The hemispheres have opposite seasons because they lean toward the Sun at opposite times of year."
+  - id: q4
+    kind: estimate
+    prompt: "By how many degrees is Earth's axis tilted?"
+    answer: 23.4
+    tolerance: 0.1
+    min: 0
+    max: 90
+    step: 0.5
+    unit: "degrees"
+    explanation: "About 23.4 degrees."
+  - id: q5
+    kind: choice
+    prompt: "On the equinoxes, which is true?"
+    options: ["It's the longest day of the year everywhere", "Day and night are about equal length everywhere", "Earth is farthest from the Sun", "The North Pole points at the Sun"]
+    answer: 1
+    explanation: "On the equinoxes neither hemisphere tilts toward the Sun, so day and night are roughly equal."
+recap:
+  - "Earth's axis is tilted about 23.4°, and it keeps pointing the same way as Earth orbits."
+  - "The hemisphere tilted toward the Sun gets steeper sunlight and longer days: summer."
+  - "Seasons aren't caused by distance: Earth is closest to the Sun in January, and the hemispheres have opposite seasons."
+sources:
+  - { title: "NASA Space Place: What causes the seasons?", url: "https://spaceplace.nasa.gov/seasons/" }
+  - { title: "NASA NSSDCA Earth Fact Sheet (perihelion, aphelion, tilt)", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" }
+  - { title: "OpenStax Astronomy 2e, 4.2 The Seasons", url: "https://openstax.org/books/astronomy-2e/pages/4-2-the-seasons" }
+ask_nova:
+  - "What are the seasons like on Mars?"
+  - "Why do the poles have six months of daylight?"

@@ -1,0 +1,86 @@
+slug: earth-in-space
+hook:
+  caption: "This blue dot is moving at about 30 kilometres every second. Right now, so are you."
+  scene:
+    - { type: reset_view }
+    - { type: fly_to, target: earth }
+cards:
+  - title: The third rock from the Sun
+    body: |
+      Earth is the **third planet** from the Sun and the largest of the four rocky planets. It is about **12,750 km** across, so almost four Moons would fit side by side across its width.
+
+      On average Earth is about **150 million km** from the Sun. Astronomers call that distance **one astronomical unit (1 AU)** and use it as a ruler for the solar system. Sunlight crosses it in about **8 minutes and 20 seconds**, so the Sun you see is always the Sun of eight minutes ago.
+    scene:
+      - { type: fly_to, target: earth }
+  - title: Racing around the Sun
+    body: |
+      Earth takes **365.25 days** to go once around the Sun. That trip is our **year**, and the extra quarter day is why we add a leap day every four years.
+
+      To cover such a huge loop in a year, Earth moves at about **30 km per second**, more than 100,000 km/h. We don't feel it because everything around us, the air included, moves with us, smoothly and without bumps.
+    scene:
+      - { type: set_time, speed: "1 month/s" }
+  - title: Our address, zoomed out
+    body: |
+      Write Earth's address the way you would write a letter, from small to big:
+
+      **Earth** → the **solar system** (the Sun, 8 planets and their moons) → the **Orion Arm** of the **Milky Way galaxy** → the **Local Group** of galaxies → the **Laniakea Supercluster** → the **observable universe**.
+
+      The Sun is just one of **hundreds of billions** of stars in the Milky Way, a spiral about **100,000 light-years** across. The Sun sits roughly **26,000 light-years** from its centre, out in the quieter suburbs.
+    scene:
+      - { type: reset_view }
+  - title: The only home we know
+    body: |
+      Earth is the only place in the universe where we know life exists. It has **liquid water** on its surface (oceans cover about **71%** of it), an **atmosphere** of mostly nitrogen and oxygen that keeps us warm and blocks harmful radiation, and a **magnetic field** that shields us from the Sun's particles.
+
+      Earth is also the **densest planet** in the solar system, because it has a big core of iron and nickel.
+explore:
+  task: "Fly to Earth in the explorer, then speed time up to 1 month per second and watch it loop around the Sun."
+  hint: "Click Earth, or use the planet list. The time controls are at the bottom of the screen."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: fly_to, target: earth }
+    - { type: set_time, speed: "1 month/s" }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Which planet is Earth, counting out from the Sun?"
+    options: ["First", "Second", "Third", "Fourth"]
+    answer: 2
+    explanation: "Earth is the third planet, after Mercury and Venus."
+  - id: q2
+    kind: choice
+    prompt: "About how long does sunlight take to reach Earth?"
+    options: ["8 seconds", "8 minutes", "8 hours", "8 days"]
+    answer: 1
+    explanation: "About 8 minutes and 20 seconds to cross 150 million km (1 AU)."
+  - id: q3
+    kind: order
+    prompt: "Put Earth's address in order, from smallest to biggest."
+    options: ["Earth", "Solar system", "Milky Way galaxy", "Local Group", "Observable universe"]
+    explanation: "Earth orbits the Sun in the solar system, which is in the Milky Way, which belongs to the Local Group of galaxies, all inside the observable universe."
+  - id: q4
+    kind: truefalse
+    prompt: "We feel Earth rushing around the Sun at 30 km per second."
+    answer: false
+    explanation: "We don't feel steady motion. Everything around us, the air included, moves with us."
+  - id: q5
+    kind: estimate
+    prompt: "How many kilometres, in millions, is Earth from the Sun on average?"
+    answer: 150
+    tolerance: 0.1
+    min: 0
+    max: 400
+    step: 5
+    unit: "million km"
+    explanation: "About 150 million km. That distance is 1 astronomical unit (AU)."
+recap:
+  - "Earth is the third planet, about 150 million km (1 AU) from the Sun; sunlight takes about 8 minutes to get here."
+  - "It orbits the Sun once a year at about 30 km per second."
+  - "Our address: Earth, solar system, Milky Way, Local Group, Laniakea, observable universe."
+sources:
+  - { title: "NASA Science: Earth facts", url: "https://science.nasa.gov/earth/facts/" }
+  - { title: "NASA NSSDCA Earth Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" }
+  - { title: "OpenStax Astronomy 2e, 1.6 A Tour of the Universe", url: "https://openstax.org/books/astronomy-2e/pages/1-6-a-tour-of-the-universe" }
+ask_nova:
+  - "How fast is the solar system moving through the Milky Way?"
+  - "What would happen if Earth were closer to the Sun?"

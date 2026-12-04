@@ -1,0 +1,86 @@
+slug: phases-of-the-moon
+hook:
+  caption: "The Moon is always half lit by the Sun. What changes over a month is how much of that lit half faces you."
+  scene:
+    - { type: fly_to, target: moon }
+    - { type: set_time, speed: "1 day/s" }
+cards:
+  - title: Our closest neighbour
+    body: |
+      The Moon is Earth's only natural satellite. It is about **3,475 km** across, roughly a quarter of Earth's width, and orbits on average **384,400 km** away. Light makes that trip in just over **one second**.
+
+      The Moon makes no light of its own. It shines because it **reflects sunlight**, a bit like a giant grey mirror (its rock is actually about as dark as worn asphalt).
+    scene:
+      - { type: fly_to, target: moon }
+  - title: Why the shape changes
+    body: |
+      The Sun always lights **half** of the Moon. As the Moon travels around Earth, we see that sunlit half from different angles.
+
+      When the Moon is between Earth and the Sun, its lit side faces away from us: that's a **new Moon**, and we see almost nothing. When it's on the far side of Earth from the Sun, we see the whole lit face: a **full Moon**. In between we see part of it.
+
+      Phases are **not** caused by Earth's shadow. (Earth's shadow only falls on the Moon during a lunar eclipse.)
+    scene:
+      - { type: set_time, speed: "1 day/s" }
+  - title: The cycle of phases
+    body: |
+      The phases go: **new**, **waxing crescent**, **first quarter**, **waxing gibbous**, **full**, **waning gibbous**, **third quarter**, **waning crescent**, and back to new.
+
+      **Waxing** means the lit part is growing; **waning** means it's shrinking. A "quarter" Moon looks like a half circle: it's called a quarter because the Moon is a quarter of the way around its orbit.
+
+      One full cycle, new Moon to new Moon, takes about **29.5 days**. That's where the word "month" comes from.
+  - title: The face that never turns away
+    body: |
+      The Moon spins once on its axis in exactly the time it takes to orbit Earth, about **27.3 days**. So the **same side always faces us**. This is called **tidal locking**: billions of years of Earth's gravity slowed the Moon's spin until it matched its orbit.
+
+      The side we never see from Earth is often called the "dark side", but it gets just as much sunlight as the near side. "Far side" is the better name. It was first photographed by the Soviet probe **Luna 3** in 1959.
+explore:
+  task: "Fly to the Moon and set time to 1 day per second. Watch it circle Earth: one orbit takes about 27 seconds."
+  hint: "Pick the Moon from Earth's moon list, then use the time controls."
+  goal: { type: focus, target: moon }
+  scene:
+    - { type: fly_to, target: moon }
+    - { type: set_time, speed: "1 day/s" }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "What causes the Moon's phases?"
+    options: ["Earth's shadow covering the Moon", "Clouds on the Moon", "Seeing the sunlit half from different angles", "The Moon making less light"]
+    answer: 2
+    explanation: "The Sun always lights half the Moon. As it orbits, we see different amounts of that lit half."
+  - id: q2
+    kind: choice
+    prompt: "Where is the Moon during a new Moon?"
+    options: ["Between Earth and the Sun", "Behind Earth, opposite the Sun", "Beside Earth at a right angle", "Inside Earth's shadow"]
+    answer: 0
+    explanation: "At new Moon, the Moon is between Earth and the Sun, so its lit side faces away from us."
+  - id: q3
+    kind: order
+    prompt: "Put these phases in order, starting from new Moon."
+    options: ["New Moon", "Waxing crescent", "First quarter", "Full Moon", "Third quarter"]
+    explanation: "New, waxing crescent, first quarter, (waxing gibbous), full, (waning gibbous), third quarter, (waning crescent)."
+  - id: q4
+    kind: truefalse
+    prompt: "We always see the same side of the Moon from Earth."
+    answer: true
+    explanation: "The Moon is tidally locked: it spins once per orbit, so one face always points at Earth."
+  - id: q5
+    kind: estimate
+    prompt: "About how many days does a full cycle of phases take, new Moon to new Moon?"
+    answer: 29.5
+    tolerance: 0.07
+    min: 0
+    max: 60
+    step: 0.5
+    unit: "days"
+    explanation: "About 29.5 days, which is where our idea of a month comes from."
+recap:
+  - "The Moon shines by reflected sunlight; the Sun always lights half of it."
+  - "Phases come from our changing view of that lit half over about 29.5 days, not from Earth's shadow."
+  - "The Moon is tidally locked, so the same face always points at Earth."
+sources:
+  - { title: "NASA Science: Moon phases", url: "https://science.nasa.gov/moon/moon-phases/" }
+  - { title: "NASA NSSDCA Moon Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" }
+  - { title: "OpenStax Astronomy 2e, 4.5 Phases and Motions of the Moon", url: "https://openstax.org/books/astronomy-2e/pages/4-5-phases-and-motions-of-the-moon" }
+ask_nova:
+  - "What does the far side of the Moon look like?"
+  - "Why does the Moon look bigger near the horizon?"

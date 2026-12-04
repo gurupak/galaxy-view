@@ -1,0 +1,81 @@
+slug: constellations
+hook:
+  caption: "People have joined the stars into pictures for thousands of years. But the stars in a constellation are usually nowhere near each other."
+  scene:
+    - { type: reset_view }
+cards:
+  - title: Pictures in the sky
+    body: |
+      A **constellation** is a pattern of stars that people have named, such as **Orion** the hunter or **Scorpius** the scorpion. Cultures all over the world made up their own patterns and stories.
+
+      Today astronomers use **88 official constellations**, agreed by the International Astronomical Union in the 1920s. Each is an area of sky with fixed borders, like a country on a map, so every star belongs to exactly one.
+
+      Smaller, unofficial patterns are called **asterisms**. The **Big Dipper** (or Plough) is an asterism inside the constellation **Ursa Major**, the Great Bear.
+  - title: A trick of perspective
+    body: |
+      Stars in a constellation look close together, but they're usually at **very different distances**. In Orion, the red star **Betelgeuse** is roughly **500 light-years** away, while blue-white **Rigel** is about **860 light-years** away. They only line up from where we stand.
+
+      Seen from somewhere else in the galaxy, the same stars would make completely different shapes. And because stars slowly move, the constellations will look different in **tens of thousands of years** too.
+  - title: Why the sky changes
+    body: |
+      Over one night, the stars wheel across the sky from east to west, because **Earth is spinning**.
+
+      Over a year, different constellations take turns in the night sky, because **Earth orbits the Sun**. At night we face away from the Sun, toward a different part of space each season. That's why Orion is a **winter** constellation in the Northern Hemisphere: in summer it's up during the day, hidden by sunlight.
+
+      Planets also wander slowly through a band of constellations called the **zodiac**, which lies along the plane of the solar system.
+  - title: Finding north
+    body: |
+      In the Northern Hemisphere, one star barely moves all night: **Polaris**, the **North Star**, which sits almost directly above Earth's North Pole. Everything else seems to circle around it.
+
+      To find it, locate the **Big Dipper** and follow the two stars at the end of its "cup" (the **pointer stars**) upward about five times their distance apart. Polaris isn't the brightest star; that's **Sirius**, about **8.6 light-years** away. In the Southern Hemisphere, people use the **Southern Cross** to find south.
+explore:
+  task: "In the explorer, look out at the real star field behind the planets. Then fly to Earth: from here, these are the stars we join into constellations."
+  hint: "Zoom out and turn the camera to see the stars all around."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: reset_view }
+quiz:
+  - id: q1
+    kind: estimate
+    prompt: "How many official constellations are there?"
+    answer: 88
+    tolerance: 0.03
+    min: 0
+    max: 200
+    step: 1
+    unit: "constellations"
+    explanation: "There are 88 official constellations, set by the IAU."
+  - id: q2
+    kind: truefalse
+    prompt: "The stars in a constellation are all about the same distance from Earth."
+    answer: false
+    explanation: "They're often hundreds of light-years apart; they just line up from our point of view."
+  - id: q3
+    kind: choice
+    prompt: "Why do we see different constellations in different seasons?"
+    options: ["The stars move around the sky each year", "Earth orbits the Sun, so our night side faces different directions", "The Moon blocks some constellations", "Earth's tilt flips every season"]
+    answer: 1
+    explanation: "As Earth orbits, the night side faces a different part of space each season."
+  - id: q4
+    kind: choice
+    prompt: "Which star stays almost still in the northern sky?"
+    options: ["Sirius", "Betelgeuse", "Polaris", "Rigel"]
+    answer: 2
+    explanation: "Polaris sits nearly above Earth's North Pole, so the sky seems to turn around it."
+  - id: q5
+    kind: choice
+    prompt: "The Big Dipper is:"
+    options: ["A planet", "An asterism inside Ursa Major", "A galaxy", "The brightest star"]
+    answer: 1
+    explanation: "It's an asterism, a smaller pattern within the constellation Ursa Major."
+recap:
+  - "There are 88 official constellations; smaller patterns like the Big Dipper are asterisms."
+  - "Stars in a constellation are usually at very different distances; they line up only from Earth."
+  - "Earth's spin moves the stars through the night, its orbit changes the constellations through the year, and Polaris marks north."
+sources:
+  - { title: "IAU: The constellations", url: "https://www.iau.org/public/themes/constellations/" }
+  - { title: "NASA Space Place: What are constellations?", url: "https://spaceplace.nasa.gov/constellations/" }
+  - { title: "OpenStax Astronomy 2e, 2.1 The Sky Above", url: "https://openstax.org/books/astronomy-2e/pages/2-1-the-sky-above" }
+ask_nova:
+  - "Which constellations can I see tonight?"
+  - "Will Polaris always be the North Star?"

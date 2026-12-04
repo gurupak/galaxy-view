@@ -1,0 +1,74 @@
+slug: sunlight-and-energy
+hook:
+  caption: "The light warming Earth right now left the Sun about eight minutes ago. Its energy was made in the core long before that."
+  scene:
+    - { type: fly_to, target: sun }
+    - { type: set_time, speed: "real time" }
+cards:
+  - title: A long way out
+    body: |
+      Energy made in the Sun's core doesn't escape quickly. It is absorbed and re-emitted countless times as it works its way through the dense layers above, a journey that takes **many thousands of years**.
+
+      Once it reaches the surface as light, the rest is fast: light crosses the **150 million km** to Earth in about **8 minutes 20 seconds**, travelling at nearly **300,000 km per second**.
+  - title: More than we can see
+    body: |
+      Sunlight is a mix of **all the colours of the rainbow**, which together look white. A prism or raindrops can split it into a spectrum.
+
+      The Sun also gives off light our eyes can't see. **Infrared** is felt as warmth on your skin. **Ultraviolet (UV)** causes sunburn: most of it is blocked by Earth's **ozone layer**, but enough gets through that sunscreen matters.
+  - title: How much reaches Earth
+    body: |
+      At the top of Earth's atmosphere, sunlight delivers about **1,361 watts on every square metre** facing the Sun, as much as a small electric heater on a patch the size of a doormat.
+
+      Earth intercepts only a tiny fraction of everything the Sun gives off (less than one part in a billion), yet in about an hour and a half that's more energy than all of humanity uses in a whole year.
+  - title: The Sun runs our world
+    body: |
+      Plants use sunlight to make food from water and carbon dioxide (**photosynthesis**), releasing the oxygen we breathe. Almost every food chain on Earth starts there.
+
+      The Sun also drives our **weather**: it heats the land, oceans and air unevenly, making winds, evaporating water into clouds and powering storms. Even coal, oil and gas are stored sunlight from ancient plants. Today **solar panels** turn sunlight straight into electricity.
+explore:
+  task: "Fly from the Sun out to Earth. On the way, remember: light makes this trip in about 8 minutes."
+  hint: "Start at the Sun, then pick Earth to fly there."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: fly_to, target: sun }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Which kind of sunlight causes sunburn?"
+    options: ["Infrared", "Ultraviolet (UV)", "Radio waves", "Green light"]
+    answer: 1
+    explanation: "Ultraviolet light causes sunburn. The ozone layer blocks most, but not all, of it."
+  - id: q2
+    kind: truefalse
+    prompt: "White sunlight is a mix of all the colours of the rainbow."
+    answer: true
+    explanation: "A prism or raindrops can spread sunlight out into its colours."
+  - id: q3
+    kind: choice
+    prompt: "What do plants use sunlight for?"
+    options: ["To stay warm at night", "To make food by photosynthesis", "To grow roots faster underground", "To make rain"]
+    answer: 1
+    explanation: "Photosynthesis uses sunlight, water and carbon dioxide to make sugar, releasing oxygen."
+  - id: q4
+    kind: choice
+    prompt: "About how fast does light travel?"
+    options: ["300 km per second", "3,000 km per second", "300,000 km per second", "300 million km per second"]
+    answer: 2
+    explanation: "Light travels at nearly 300,000 km every second."
+  - id: q5
+    kind: choice
+    prompt: "Which of these is NOT driven mainly by the Sun's energy?"
+    options: ["Wind", "Rain clouds", "Ocean tides", "Plant growth"]
+    answer: 2
+    explanation: "Tides are mostly caused by the Moon's gravity (with some help from the Sun's gravity), not sunlight."
+recap:
+  - "Energy takes thousands of years to escape the Sun's interior, then about 8 minutes to reach Earth as light."
+  - "Sunlight includes visible colours plus infrared (warmth) and ultraviolet (sunburn)."
+  - "Sunlight powers photosynthesis, weather and solar panels."
+sources:
+  - { title: "NASA Science: Sun facts", url: "https://science.nasa.gov/sun/facts/" }
+  - { title: "NASA Earth Observatory: Climate and Earth's energy budget", url: "https://earthobservatory.nasa.gov/features/EnergyBalance" }
+  - { title: "OpenStax Astronomy 2e, 16.1 Sources of Sunshine", url: "https://openstax.org/books/astronomy-2e/pages/16-1-sources-of-sunshine-thermal-and-gravitational-energy" }
+ask_nova:
+  - "How do solar panels work?"
+  - "Why is the sky blue but sunsets red?"

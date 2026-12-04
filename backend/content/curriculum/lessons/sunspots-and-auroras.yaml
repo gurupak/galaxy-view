@@ -1,0 +1,79 @@
+slug: sunspots-and-auroras
+hook:
+  caption: "The Sun's surface is never still. Storms on it can light up the sky over Earth's poles 150 million km away."
+  scene:
+    - { type: fly_to, target: sun }
+cards:
+  - title: Sunspots
+    body: |
+      **Sunspots** are darker patches on the Sun's surface. They look black in photos only because they're cooler than their surroundings, around **3,500 °C** compared with about **5,500 °C**. On their own, they would still glow brightly.
+
+      They form where knots of the Sun's **magnetic field** poke through the surface and block some heat from rising. A single big sunspot can be wider than Earth.
+  - title: The 11-year cycle
+    body: |
+      The number of sunspots rises and falls in a cycle of about **11 years**. At **solar maximum** the Sun is covered in spots and erupts most often; at **solar minimum** it can go weeks with none.
+
+      Big eruptions come from these active regions: **solar flares**, sudden flashes of radiation, and **coronal mass ejections (CMEs)**, billion-tonne clouds of plasma hurled into space. The current cycle, Solar Cycle 25, reached its maximum around **late 2024**.
+  - title: The solar wind
+    body: |
+      Even on quiet days, the Sun constantly blows a stream of charged particles into space: the **solar wind**. It usually travels at about **400 km per second**, and gusts from CMEs can be much faster.
+
+      Earth's **magnetic field** acts like a shield, steering most of these particles around the planet. Without it, the solar wind would slowly strip away our atmosphere, which is likely part of what happened to **Mars**.
+  - title: Auroras
+    body: |
+      Some solar wind particles are funnelled along Earth's magnetic field lines down toward the **poles**. When they crash into gases high in the atmosphere (about **100 to 300 km** up), the gases glow: that's an **aurora**.
+
+      **Oxygen** glows **green** (and sometimes red, higher up); **nitrogen** gives **blue and purple**. In the north they're called the **northern lights** (aurora borealis); in the south, the **southern lights** (aurora australis). During strong solar storms, auroras can be seen much farther from the poles. Jupiter and Saturn have auroras too.
+    scene:
+      - { type: fly_to, target: earth }
+explore:
+  task: "Fly to the Sun to see its flares, then fly to Earth and look at its poles, where auroras glow."
+  hint: "Start at the Sun, then pick Earth."
+  goal: { type: focus, target: sun }
+  scene:
+    - { type: fly_to, target: sun }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Why do sunspots look dark?"
+    options: ["They are holes in the Sun", "They are cooler than the surface around them", "The Moon's shadow falls on them", "They are clouds of dust"]
+    answer: 1
+    explanation: "Sunspots are cooler (about 3,500 °C) than the surrounding surface, so they look darker by contrast."
+  - id: q2
+    kind: estimate
+    prompt: "How many years long is the sunspot cycle?"
+    answer: 11
+    tolerance: 0.1
+    min: 1
+    max: 30
+    step: 1
+    unit: "years"
+    explanation: "About 11 years from one solar maximum to the next."
+  - id: q3
+    kind: choice
+    prompt: "What protects Earth from most of the solar wind?"
+    options: ["The ozone layer", "The Moon", "Earth's magnetic field", "Clouds"]
+    answer: 2
+    explanation: "Earth's magnetic field steers most charged particles around the planet."
+  - id: q4
+    kind: choice
+    prompt: "Which gas makes the common green colour in auroras?"
+    options: ["Oxygen", "Nitrogen", "Helium", "Carbon dioxide"]
+    answer: 0
+    explanation: "Oxygen atoms high in the atmosphere glow green; nitrogen adds blue and purple."
+  - id: q5
+    kind: truefalse
+    prompt: "Auroras happen only on Earth."
+    answer: false
+    explanation: "Jupiter, Saturn, Uranus and Neptune have auroras too."
+recap:
+  - "Sunspots are cooler, magnetic regions on the Sun; their number follows an 11-year cycle."
+  - "The Sun blows a constant solar wind of charged particles; flares and CMEs are its big eruptions."
+  - "Earth's magnetic field shields us and funnels particles to the poles, where they make auroras."
+sources:
+  - { title: "NASA Space Place: What is the solar cycle?", url: "https://spaceplace.nasa.gov/solar-cycles/" }
+  - { title: "NASA Science: Solar Cycle 25", url: "https://science.nasa.gov/sun/solar-cycle-25/" }
+  - { title: "NASA Space Place: What is an aurora?", url: "https://spaceplace.nasa.gov/aurora/" }
+ask_nova:
+  - "Can a solar storm damage satellites?"
+  - "What was the Carrington Event?"

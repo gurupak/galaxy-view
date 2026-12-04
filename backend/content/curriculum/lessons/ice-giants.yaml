@@ -1,0 +1,81 @@
+slug: ice-giants
+hook:
+  caption: "Out in the cold, billions of kilometres from the Sun, two blue worlds keep their secrets. Only one spacecraft has ever visited them."
+  scene:
+    - { type: fly_to, target: uranus }
+cards:
+  - title: What makes an ice giant
+    body: |
+      **Uranus** and **Neptune** are each about **4 times** Earth's width, smaller than Jupiter and Saturn. They have hydrogen and helium on the outside, but most of their mass is "**ices**": water, ammonia and methane, squeezed into a hot, dense fluid around a rocky core.
+
+      **Methane** in their upper atmospheres absorbs red light and reflects blue, giving both planets their blue-green colour.
+  - title: Uranus, the sideways planet
+    body: |
+      **Uranus** is tipped over by about **98 degrees**, so it rolls around the Sun on its side. Scientists think a giant collision long ago knocked it over.
+
+      Because of the tilt, each pole gets about **42 years** of sunlight followed by 42 years of darkness during its **84-year** orbit. Uranus also spins backwards, like Venus, and has faint, dark rings. It was the first planet discovered with a telescope, by **William Herschel** in **1781**.
+    scene:
+      - { type: fly_to, target: uranus }
+  - title: Neptune, the windy world
+    body: |
+      **Neptune** is the farthest planet, about **4.5 billion km** from the Sun (30 times Earth's distance). It takes **165 years** to go around once, so it has completed just one orbit since it was discovered in **1846**.
+
+      It was found by **maths before telescopes**: astronomers noticed Uranus being tugged off course and calculated where an unseen planet had to be. Neptune has the **fastest winds** in the solar system, over **2,000 km/h**, and its big moon **Triton** orbits backwards.
+    scene:
+      - { type: fly_to, target: neptune }
+  - title: One visit, 40 years ago
+    body: |
+      Only one spacecraft has ever visited the ice giants: **Voyager 2**, which flew past Uranus in **1986** and Neptune in **1989**. Almost everything we know up close comes from those two brief flybys, plus later views from the **Hubble** and **Webb** space telescopes.
+
+      Uranus has nearly 30 known moons, named after characters from Shakespeare and Alexander Pope; Neptune has 16. A future mission to Uranus is one of NASA's top priorities.
+explore:
+  task: "Fly to Uranus and look at its extreme tilt, then fly out to Neptune, the last planet."
+  hint: "Orbit the camera around Uranus to see how it lies on its side."
+  goal: { type: focus, target: neptune }
+  scene:
+    - { type: fly_to, target: uranus }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "What gives Uranus and Neptune their blue colour?"
+    options: ["Oceans of water", "Methane in their atmospheres", "Reflected light from the Sun's corona", "Blue ice rings"]
+    answer: 1
+    explanation: "Methane absorbs red light and reflects blue."
+  - id: q2
+    kind: choice
+    prompt: "What is unusual about Uranus?"
+    options: ["It has no moons", "It is the hottest planet", "It spins tipped on its side", "It is made of rock"]
+    answer: 2
+    explanation: "Uranus is tilted about 98°, so it rolls around the Sun on its side."
+  - id: q3
+    kind: truefalse
+    prompt: "Neptune was found by calculating where a planet must be before it was seen."
+    answer: true
+    explanation: "Its pull on Uranus gave it away; astronomers predicted its position in 1846."
+  - id: q4
+    kind: choice
+    prompt: "Which spacecraft is the only one to have visited Uranus and Neptune?"
+    options: ["Voyager 2", "Cassini", "Juno", "New Horizons"]
+    answer: 0
+    explanation: "Voyager 2 flew past Uranus in 1986 and Neptune in 1989."
+  - id: q5
+    kind: estimate
+    prompt: "How many years does Neptune take to orbit the Sun once?"
+    answer: 165
+    tolerance: 0.1
+    min: 0
+    max: 400
+    step: 5
+    unit: "years"
+    explanation: "About 165 years."
+recap:
+  - "Uranus and Neptune are ice giants: mostly water, ammonia and methane, blue from methane."
+  - "Uranus is tipped about 98° and rolls on its side; Neptune has the fastest winds (over 2,000 km/h)."
+  - "Only Voyager 2 has visited them, in 1986 and 1989."
+sources:
+  - { title: "NASA Science: Uranus facts", url: "https://science.nasa.gov/uranus/facts/" }
+  - { title: "NASA Science: Neptune facts", url: "https://science.nasa.gov/neptune/neptune-facts/" }
+  - { title: "NASA Science: Voyager 2", url: "https://science.nasa.gov/mission/voyager/voyager-2/" }
+ask_nova:
+  - "Does it rain diamonds on Neptune?"
+  - "How did Uranus get knocked over?"

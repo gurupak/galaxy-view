@@ -1,0 +1,85 @@
+slug: gas-giants
+hook:
+  caption: "Beyond the asteroid belt, the planets get enormous. You could never land on these: they have no solid surface to stand on."
+  scene:
+    - { type: fly_to, target: jupiter }
+cards:
+  - title: Jupiter, king of the planets
+    body: |
+      **Jupiter** is the biggest planet by far: about **11 times** Earth's width, and more than twice as massive as all the other planets put together. Roughly **1,300 Earths** would fit inside it.
+
+      It's made mostly of **hydrogen and helium**, like the Sun. Its colourful stripes are bands of clouds pulled out by fast winds, and its **Great Red Spot** is a storm wider than Earth that has been raging for at least 150 years (and possibly since the 1600s).
+
+      Jupiter spins faster than any other planet: a day lasts just under **10 hours**.
+    scene:
+      - { type: fly_to, target: jupiter }
+  - title: Saturn, the ringed wonder
+    body: |
+      **Saturn** is the second-largest planet, about **9 times** Earth's width. It's mostly hydrogen and helium too, and it's the **least dense** planet: its average density is less than water's.
+
+      Its spectacular **rings** reach out about **280,000 km** from the planet but are typically only about **10 metres** thick. They're made of countless pieces of **water ice** and some rock, from dust grains to chunks as big as houses.
+    scene:
+      - { type: fly_to, target: saturn }
+  - title: Worlds without a floor
+    body: |
+      A gas giant has no solid ground. Falling in, you'd go through thicker and thicker clouds, then hotter, denser gas that slowly becomes liquid. Deep inside Jupiter and Saturn, hydrogen is squeezed so hard it behaves like a **liquid metal**, which helps make their huge **magnetic fields**.
+
+      Both planets probably have a dense core of heavier material at the centre, much bigger than Earth.
+  - title: Families of moons
+    body: |
+      Jupiter and Saturn each have **huge families of moons**, more than 100 each, and astronomers keep finding more small ones. Saturn has the most known moons of any planet.
+
+      Some are worlds in their own right: Jupiter's **Ganymede** is bigger than the planet Mercury, **Europa** hides an ocean under its ice, and Saturn's **Titan** has a thick atmosphere and lakes of liquid methane. You'll meet them properly in Level 2.
+    scene:
+      - { type: fly_to, target: titan }
+explore:
+  task: "Fly to Jupiter, then Saturn. Finish at Saturn and look at its rings edge-on."
+  hint: "Orbit the camera around Saturn to see how thin the rings are."
+  goal: { type: focus, target: saturn }
+  scene:
+    - { type: fly_to, target: jupiter }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "What are Jupiter and Saturn mostly made of?"
+    options: ["Rock and iron", "Water ice", "Hydrogen and helium", "Carbon dioxide"]
+    answer: 2
+    explanation: "Like the Sun, they're mostly hydrogen and helium."
+  - id: q2
+    kind: choice
+    prompt: "What is the Great Red Spot?"
+    options: ["A volcano on Mars", "A giant storm on Jupiter", "A crater on Saturn", "A red moon"]
+    answer: 1
+    explanation: "It's a storm wider than Earth that has lasted for at least 150 years."
+  - id: q3
+    kind: truefalse
+    prompt: "Saturn's rings are made mostly of water ice."
+    answer: true
+    explanation: "Countless pieces of water ice, plus some rock and dust."
+  - id: q4
+    kind: estimate
+    prompt: "About how many Earths would fit inside Jupiter?"
+    answer: 1300
+    tolerance: 0.25
+    min: 0
+    max: 5000
+    step: 100
+    unit: "Earths"
+    explanation: "About 1,300 Earths would fit inside Jupiter."
+  - id: q5
+    kind: choice
+    prompt: "Could you land a spacecraft on Jupiter's surface?"
+    options: ["Yes, it's rocky", "Yes, but only at the poles", "No, it has no solid surface", "No, its moons are in the way"]
+    answer: 2
+    explanation: "Gas giants have no solid surface: the gas just gets thicker and hotter as you go deeper."
+recap:
+  - "Jupiter is the largest planet (about 1,300 Earths would fit inside) with the Great Red Spot storm and a 10-hour day."
+  - "Saturn's rings are made of water ice, enormous in width but only about 10 m thick."
+  - "Gas giants have no solid surface, and each has a huge family of moons."
+sources:
+  - { title: "NASA Science: Jupiter facts", url: "https://science.nasa.gov/jupiter/jupiter-facts/" }
+  - { title: "NASA Science: Saturn facts", url: "https://science.nasa.gov/saturn/facts/" }
+  - { title: "OpenStax Astronomy 2e, 11.1 Exploring the Outer Planets", url: "https://openstax.org/books/astronomy-2e/pages/11-1-exploring-the-outer-planets" }
+ask_nova:
+  - "How long would Saturn's rings last?"
+  - "Why does Jupiter have stripes?"

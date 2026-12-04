@@ -1,0 +1,77 @@
+slug: dwarf-planets
+hook:
+  caption: "In 2015, a spacecraft the size of a piano flew past Pluto and found a giant heart of nitrogen ice."
+  scene:
+    - { type: fly_to, target: charon }
+cards:
+  - title: What counts as a planet?
+    body: |
+      In **2006**, the International Astronomical Union (**IAU**) agreed on a definition. A planet must:
+
+      **1.** orbit the Sun, **2.** be big enough for its own gravity to pull it into a round shape, and **3.** have **cleared its orbit** of other similar-sized objects.
+
+      An object that passes the first two tests but not the third is a **dwarf planet**. Pluto shares its region of space with many icy bodies in the **Kuiper Belt**, so it became a dwarf planet.
+  - title: Pluto up close
+    body: |
+      **Pluto** is about **2,377 km** across, smaller than our Moon. It orbits far beyond Neptune, taking **248 years** to go around the Sun once, on a stretched, tilted path that sometimes brings it closer than Neptune.
+
+      NASA's **New Horizons** flew past in **July 2015** and showed a surprisingly active world: mountains of water ice, a thin hazy blue atmosphere, and a vast heart-shaped region whose left half, **Sputnik Planitia**, is a glacier of frozen nitrogen. Pluto has **five moons**; the largest, **Charon**, is about half Pluto's size.
+    scene:
+      - { type: fly_to, target: charon }
+  - title: The dwarf planet family
+    body: |
+      The IAU currently recognises **five dwarf planets**: **Ceres**, **Pluto**, **Haumea**, **Makemake** and **Eris**.
+
+      **Ceres** is the odd one out: it's the largest object in the **asteroid belt** between Mars and Jupiter, and NASA's **Dawn** spacecraft orbited it. The others live far out in the cold. **Eris** is almost exactly Pluto's size, and its discovery in 2005 is what forced astronomers to decide what a planet really is. **Haumea** spins so fast it's stretched into an egg shape.
+  - title: Many more out there
+    body: |
+      The **Kuiper Belt**, a ring of icy bodies beyond Neptune, holds many more objects that may be dwarf planets, such as **Quaoar**, **Gonggong** and **Sedna**. Astronomers think there could be dozens, perhaps hundreds, still waiting to be confirmed.
+
+      Some scientists still argue Pluto should be called a planet. Whatever we call it, it's one of the most surprising worlds ever explored.
+explore:
+  task: "Fly out to Pluto's moon Charon, beyond Neptune, and see the pair that orbit each other."
+  hint: "Charon is listed with Pluto among the moons."
+  goal: { type: focus, target: charon }
+  scene:
+    - { type: fly_to, target: charon }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Which test did Pluto fail to count as a full planet?"
+    options: ["It doesn't orbit the Sun", "It isn't round", "It hasn't cleared its orbit of other objects", "It has no moons"]
+    answer: 2
+    explanation: "Pluto shares its zone with many Kuiper Belt objects, so it hasn't cleared its orbit."
+  - id: q2
+    kind: choice
+    prompt: "Which spacecraft flew past Pluto in 2015?"
+    options: ["Voyager 1", "New Horizons", "Dawn", "Cassini"]
+    answer: 1
+    explanation: "New Horizons flew past Pluto in July 2015."
+  - id: q3
+    kind: truefalse
+    prompt: "Pluto is bigger than Earth's Moon."
+    answer: false
+    explanation: "Pluto is about 2,377 km across; the Moon is about 3,475 km."
+  - id: q4
+    kind: choice
+    prompt: "Which dwarf planet is in the asteroid belt?"
+    options: ["Eris", "Makemake", "Ceres", "Haumea"]
+    answer: 2
+    explanation: "Ceres is the largest object in the asteroid belt between Mars and Jupiter."
+  - id: q5
+    kind: choice
+    prompt: "What is Pluto's giant 'heart' (its left half, Sputnik Planitia) made of?"
+    options: ["Frozen nitrogen", "Liquid water", "Red rock", "Diamond"]
+    answer: 0
+    explanation: "Sputnik Planitia is a huge glacier of nitrogen ice."
+recap:
+  - "A planet orbits the Sun, is round, and has cleared its orbit; Pluto fails the third test, so it's a dwarf planet."
+  - "New Horizons (2015) found mountains of ice and a nitrogen glacier heart on Pluto."
+  - "The five recognised dwarf planets: Ceres, Pluto, Haumea, Makemake and Eris."
+sources:
+  - { title: "NASA Science: Pluto facts", url: "https://science.nasa.gov/dwarf-planets/pluto/facts/" }
+  - { title: "NASA Science: Dwarf planets", url: "https://science.nasa.gov/dwarf-planets/" }
+  - { title: "IAU: Pluto and the developing landscape of our solar system", url: "https://www.iau.org/public/themes/pluto/" }
+ask_nova:
+  - "Is there a Planet Nine?"
+  - "Why does Charon always face Pluto?"

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     )
 
     database_url: str = ""
+    # Direct (non-pooler) URL for the LISTEN connection behind live progress events. Optional.
+    database_url_unpooled: str = ""
     better_auth_url: str = "http://localhost:3000"
 
     # Model layer. The agent code never names a provider: see llm.get_model().

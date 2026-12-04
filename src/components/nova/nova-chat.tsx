@@ -40,9 +40,9 @@ function usePref(key: string, fallback: string): [string, (v: string) => void] {
   return [value, set];
 }
 
-export function NovaChat({ sceneControl = false, className }: { sceneControl?: boolean; className?: string }) {
+export function NovaChat({ sceneControl = false, className, initialQuestion = "" }: { sceneControl?: boolean; className?: string; initialQuestion?: string }) {
   const [messages, setMessages] = useState<NovaMessage[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialQuestion.slice(0, MAX_CHARS)); // prefilled from a lesson's "Ask Nova", not sent
   const [busy, setBusy] = useState(false);
   const [levelPref, setLevel] = usePref("nova.level", "stargazer");
   const level = (LEVELS.some((l) => l.id === levelPref) ? levelPref : "stargazer") as NovaLevel;

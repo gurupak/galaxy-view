@@ -1,0 +1,77 @@
+slug: meteors
+hook:
+  caption: "A shooting star isn't a star. It's usually a speck of space dust smaller than a grain of rice, burning up as it hits our air."
+  scene:
+    - { type: fly_to, target: earth }
+cards:
+  - title: Three names, one rock
+    body: |
+      Space rocks change their name depending on where they are:
+
+      A **meteoroid** is a small piece of rock or dust drifting in space.
+
+      A **meteor** is the streak of light you see when a meteoroid plunges into Earth's atmosphere and burns up.
+
+      A **meteorite** is a piece that survives the fall and lands on the ground.
+  - title: Why they glow
+    body: |
+      Meteoroids hit our atmosphere at tremendous speeds, from about **11 to 72 km per second**. At that speed the air in front of them is squeezed and heated so much that the meteoroid and the air around it glow white-hot.
+
+      Most meteors burn up completely about **80 to 120 km** above the ground. Unusually bright ones are called **fireballs**. Every day, tonnes of space dust fall onto Earth, mostly as tiny particles nobody notices.
+  - title: Meteor showers
+    body: |
+      When a comet travels near the Sun it sheds a trail of dust along its orbit. If Earth passes through that trail each year, we get a **meteor shower**, with many more meteors than usual all seeming to come from one point in the sky.
+
+      Some favourites: the **Perseids** in **August** (from Comet Swift–Tuttle), the **Leonids** in **November** (Comet Tempel–Tuttle), and the **Geminids** in **December**, which come from a rocky object called **3200 Phaethon**.
+  - title: How to watch
+    body: |
+      You don't need a telescope, which would show too little sky. Find somewhere **dark**, away from city lights, lie back and look at a wide patch of sky. Give your eyes **20 to 30 minutes** to adjust to the dark, and don't check your phone: its light resets your night vision.
+
+      The best time is usually **after midnight**, when your side of Earth is facing forward into the dust, like a car windscreen catching raindrops.
+explore:
+  task: "Fly to Earth and imagine its path through a comet's dust trail. Speed time to 1 day per second and watch Earth move along its orbit."
+  hint: "Pick Earth from the planet list, then change the time speed."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: fly_to, target: earth }
+    - { type: set_time, speed: "1 day/s" }
+quiz:
+  - id: q1
+    kind: order
+    prompt: "Put these in order of a space rock's journey to the ground."
+    options: ["Meteoroid", "Meteor", "Meteorite"]
+    explanation: "A meteoroid in space becomes a meteor (the streak of light) in the air, and a meteorite if it lands."
+  - id: q2
+    kind: truefalse
+    prompt: "A shooting star is a star falling from the sky."
+    answer: false
+    explanation: "It's a meteor: usually a tiny bit of space dust burning up in our atmosphere."
+  - id: q3
+    kind: choice
+    prompt: "What causes a meteor shower?"
+    options: ["Earth passing through a comet's dust trail", "A star exploding", "The Moon shedding rocks", "Storms on the Sun"]
+    answer: 0
+    explanation: "Each year Earth crosses the same dusty trails left by comets (or, for the Geminids, an asteroid)."
+  - id: q4
+    kind: choice
+    prompt: "In which month do the Perseids peak?"
+    options: ["January", "April", "August", "December"]
+    answer: 2
+    explanation: "The Perseids peak in mid-August."
+  - id: q5
+    kind: choice
+    prompt: "What's the best way to watch a meteor shower?"
+    options: ["With a powerful telescope", "From a dark place, with just your eyes", "Through binoculars at sunset", "From a bright city street"]
+    answer: 1
+    explanation: "Your eyes take in the whole sky; a telescope sees too small a patch."
+recap:
+  - "Meteoroid in space, meteor in the air, meteorite on the ground."
+  - "Meteors glow because they hit our atmosphere at up to 72 km/s; most burn up 80 to 120 km high."
+  - "Meteor showers happen when Earth passes through a comet's dust trail, like the Perseids every August."
+sources:
+  - { title: "NASA Science: Meteors and meteorites", url: "https://science.nasa.gov/solar-system/meteors-meteorites/" }
+  - { title: "NASA Science: Perseids", url: "https://science.nasa.gov/solar-system/meteors-meteorites/perseids/" }
+  - { title: "American Meteor Society: meteor shower calendar", url: "https://www.amsmeteors.org/meteor-showers/meteor-shower-calendar/" }
+ask_nova:
+  - "How big was the asteroid that wiped out the dinosaurs?"
+  - "How can you tell if a rock is a meteorite?"

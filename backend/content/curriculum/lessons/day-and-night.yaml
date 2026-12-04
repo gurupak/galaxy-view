@@ -1,0 +1,80 @@
+slug: day-and-night
+hook:
+  caption: "The Sun doesn't move across the sky. You do. Watch the line between day and night sweep around the planet."
+  scene:
+    - { type: fly_to, target: earth }
+    - { type: set_time, speed: "1 hour/s" }
+cards:
+  - title: Earth spins like a top
+    body: |
+      Earth **rotates**, spinning around an imaginary line through the North and South Poles called its **axis**. Seen from above the North Pole, it spins **anticlockwise**, from west to east.
+
+      Because we spin toward the east, the Sun, Moon and stars all seem to **rise in the east** and **set in the west**. The sky isn't moving: we are turning underneath it.
+    scene:
+      - { type: fly_to, target: earth }
+      - { type: set_time, speed: "1 hour/s" }
+  - title: Half lit, always
+    body: |
+      At any moment the Sun lights up **one half** of Earth. That half has day; the other half has night.
+
+      The edge between them is called the **terminator** (yes, really). If you stand on it, you are seeing a sunrise or a sunset. As Earth turns, every place is carried through the light and back into the dark.
+  - title: How long is a day?
+    body: |
+      From one noon to the next takes **24 hours**. That's a **solar day**, and it's what our clocks count.
+
+      Measured against the distant stars, Earth actually finishes one spin in about **23 hours 56 minutes** (a **sidereal day**). The extra four minutes are needed because Earth has also moved a little along its orbit, so it has to turn a bit more to face the Sun again.
+  - title: Fast at the middle, slow at the poles
+    body: |
+      Everything on Earth turns once a day, but places near the **equator** have the longest circle to travel. There the ground moves at about **1,670 km/h**, faster than a passenger jet.
+
+      Near the poles the circle is tiny, so you barely move at all. And other planets keep very different days: **Jupiter** spins in under **10 hours**, while one day on **Venus** lasts longer than its year.
+    scene:
+      - { type: fly_to, target: jupiter }
+explore:
+  task: "Fly to Earth and set time to 1 hour per second. Watch the day/night line sweep around the planet once every 24 seconds."
+  hint: "Zoom in close to Earth to see the sunlit half clearly."
+  goal: { type: focus, target: earth }
+  scene:
+    - { type: fly_to, target: earth }
+    - { type: set_time, speed: "1 hour/s" }
+quiz:
+  - id: q1
+    kind: choice
+    prompt: "Why does the Sun seem to rise in the east?"
+    options: ["The Sun orbits Earth from east to west", "Earth spins from west to east", "The Moon pushes the Sun up", "Earth's orbit tilts every morning"]
+    answer: 1
+    explanation: "Earth rotates west to east, so the Sun appears over the eastern horizon first."
+  - id: q2
+    kind: choice
+    prompt: "What is the line between day and night on a planet called?"
+    options: ["The equator", "The horizon", "The terminator", "The meridian"]
+    answer: 2
+    explanation: "It's called the terminator. Standing on it, you'd see a sunrise or sunset."
+  - id: q3
+    kind: truefalse
+    prompt: "Measured against the stars, Earth spins once in a little less than 24 hours."
+    answer: true
+    explanation: "One sidereal day is about 23 hours 56 minutes. The 24-hour solar day is a bit longer because Earth also moves along its orbit."
+  - id: q4
+    kind: choice
+    prompt: "Where on Earth is the ground carried around fastest by the spin?"
+    options: ["At the North Pole", "At the equator", "At the South Pole", "Everywhere the same"]
+    answer: 1
+    explanation: "The equator travels the biggest circle in a day, about 1,670 km/h."
+  - id: q5
+    kind: choice
+    prompt: "Which planet has the shortest day?"
+    options: ["Mercury", "Earth", "Jupiter", "Venus"]
+    answer: 2
+    explanation: "Jupiter spins once in just under 10 hours, the fastest of any planet."
+recap:
+  - "Earth spins on its axis from west to east, so the Sun rises in the east and sets in the west."
+  - "One half of Earth always faces the Sun; the terminator separates day from night."
+  - "A solar day is 24 hours; against the stars Earth spins once in about 23 hours 56 minutes."
+sources:
+  - { title: "NASA Space Place: How long is one day on other planets?", url: "https://spaceplace.nasa.gov/days/" }
+  - { title: "NASA NSSDCA Planetary Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/" }
+  - { title: "OpenStax Astronomy 2e, 4.1 Earth and Sky", url: "https://openstax.org/books/astronomy-2e/pages/4-1-earth-and-sky" }
+ask_nova:
+  - "What would happen if Earth stopped spinning?"
+  - "Why is a day on Venus longer than its year?"

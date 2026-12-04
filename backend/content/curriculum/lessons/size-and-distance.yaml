@@ -1,0 +1,84 @@
+slug: size-and-distance
+hook:
+  caption: "Most pictures of the solar system lie. They have to: if they showed the real distances, the planets would be invisible dots."
+  scene:
+    - { type: reset_view }
+cards:
+  - title: Why the pictures cheat
+    body: |
+      In the explorer's opening view, the planets sit in a neat row, close together. That's a **compressed** view: the sizes are enlarged and the gaps shrunk so everything fits on one screen.
+
+      In reality, the distances between planets are **enormous compared with the planets themselves**. Space is mostly, overwhelmingly, empty.
+  - title: The Sun as a beach ball
+    body: |
+      Shrink the Sun to a **1-metre beach ball**. Then:
+
+      **Earth** is a **pea** (about 9 mm), about **108 metres** away, the length of a football pitch.
+
+      **Jupiter** is a **10 cm grapefruit**, about **560 metres** away.
+
+      **Neptune** is a **3.5 cm** marble, more than **3 kilometres** away.
+
+      And the nearest other star, **Proxima Centauri**, would be about **29,000 km** away, nearly three quarters of the way around the real Earth.
+  - title: Measuring with light
+    body: |
+      Distances in space are so big that astronomers often measure them by how long **light** takes to cross them. Light is the fastest thing there is, about **300,000 km every second**.
+
+      From Earth, light takes about **1.3 seconds** to reach the Moon, **8 minutes** to come from the Sun, roughly **43 minutes** to cross the average distance between the Sun and Jupiter, and about **4 hours** to reach Neptune.
+    scene:
+      - { type: fly_to, target: neptune }
+  - title: Slow travellers
+    body: |
+      Our spacecraft are much slower than light. **Voyager 1**, launched in **1977**, is the most distant human-made object. On **18 November 2026**, after more than 49 years of travel, it became the first spacecraft to reach **one light-day** from Earth, about **26 billion km** away.
+
+      So a message to Voyager now takes a full day to arrive, and the reply takes another day to come back. Even so, at Voyager's speed it would take it **tens of thousands of years** to pass the distance of the nearest star.
+explore:
+  task: "Fly all the way out to Neptune. Try the true-scale view if it's available, and see how the planets shrink to dots."
+  hint: "Pick Neptune from the planet list, then zoom out."
+  goal: { type: focus, target: neptune }
+  scene:
+    - { type: reset_view }
+quiz:
+  - id: q1
+    kind: truefalse
+    prompt: "Most solar system pictures show the planets much closer together than they really are."
+    answer: true
+    explanation: "Real distances are so big that the planets would be invisible dots if drawn to scale."
+  - id: q2
+    kind: choice
+    prompt: "If the Sun were a 1-metre beach ball, Earth would be about the size of:"
+    options: ["A basketball", "A pea", "A grain of sand", "A car"]
+    answer: 1
+    explanation: "Earth is 109 times smaller than the Sun across, so about 9 mm: a pea."
+  - id: q3
+    kind: order
+    prompt: "Order these by how long light takes to reach them from Earth, shortest first."
+    options: ["The Moon", "The Sun", "Jupiter", "Neptune"]
+    explanation: "About 1.3 seconds to the Moon, 8 minutes from the Sun, around 40 minutes to Jupiter, and about 4 hours to Neptune."
+  - id: q4
+    kind: choice
+    prompt: "What milestone did Voyager 1 reach in November 2026?"
+    options: ["It landed on Pluto", "It reached one light-day from Earth", "It returned to Earth", "It passed the nearest star"]
+    answer: 1
+    explanation: "On 18 November 2026 it reached one light-day (about 26 billion km) from Earth."
+  - id: q5
+    kind: estimate
+    prompt: "About how many hours does light take to travel from the Sun to Neptune?"
+    answer: 4.2
+    tolerance: 0.2
+    min: 0
+    max: 24
+    step: 0.1
+    unit: "hours"
+    explanation: "About 4 hours 10 minutes across 4.5 billion km."
+recap:
+  - "Space is mostly empty: if the Sun were a beach ball, Earth would be a pea about 108 m away."
+  - "Light takes 8 minutes to reach us from the Sun and about 4 hours to reach Neptune."
+  - "Voyager 1, launched in 1977, reached one light-day from Earth on 18 November 2026."
+sources:
+  - { title: "NASA Science: Solar system sizes and distances", url: "https://science.nasa.gov/solar-system/solar-system-facts/" }
+  - { title: "NASA: Voyager 1 reaches one light-day from Earth", url: "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" }
+  - { title: "NASA NSSDCA Planetary Fact Sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/" }
+ask_nova:
+  - "How long would it take to fly to the nearest star?"
+  - "Where is Voyager 1 now?"
