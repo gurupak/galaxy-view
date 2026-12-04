@@ -58,6 +58,24 @@ def current_user_id(token: str) -> str:
     return claims["sub"]  # = "user"."id"
 ```
 
+## Nova, the AI teacher
+
+Nova lives in `backend/`, a FastAPI service built on the OpenAI Agents SDK. It shares the Neon database (its tables are `nova_*`) and verifies users with the Better Auth JWT. Members ask Nova from `/learn` or from the **Ask Nova** panel in the explorer, where its answers can fly the camera, change time speed and reset the view. Guests see the sign-up gate.
+
+```bash
+cd backend
+cp .env.example .env          # then put your DEEPSEEK_API_KEY in backend/.env yourself
+uv sync
+uv run uvicorn galaxy_backend.main:app --reload --port 8000
+uv run pytest                 # runs against a fake model, no key or network needed
+```
+
+The Next.js app calls it through `src/app/api/nova/[...path]/route.ts`, which swaps the session cookie for a 15-minute JWT, so the browser never holds a token. Set `NOVA_API_URL` in `.env.local` if the backend is not on `http://localhost:8000`.
+
+- **Swappable model.** Agents ask `get_model(role)` in `backend/src/galaxy_backend/llm.py` for a `chat`, `guard`, `quiz` or `reasoning` model. DeepSeek is plugged in through `OpenAIChatCompletionsModel` and its OpenAI-compatible base URL. To switch, change `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL_*` in `backend/.env`. Tracing to OpenAI is off.
+- **Guardrails.** Before the model: a length cap, per-minute and daily limits, prompt-injection patterns and email/phone redaction (code), then a topic and safety classifier that runs before Nova starts. During the run: four validated tools (reference facts, fly to, set time, reset view), at most 8 scene commands and 6 turns. After the model: a link allow-list (code) and a grounding check against the NASA facts Nova looked up. A rejected answer is retracted and regenerated once, then replaced with an honest "I'd rather not guess". Trips are logged in `nova_flag`.
+- **Grounding.** Phase 1 uses exact NASA fact sheet values (`backend/src/galaxy_backend/nova/facts.py`) and a strict system prompt. The pgvector source library with citations is phase 2.
+
 ## Data refresh scripts
 
 | Script | What it does |
