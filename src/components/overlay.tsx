@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText, Rocket } from "lucide-react";
 import { GateDialog } from "@/components/gate-dialog";
+import { NovaPanel } from "@/components/nova/nova-panel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
@@ -102,7 +103,8 @@ function HelpDialog() {
 
 export function Overlay({ member = false }: { member?: boolean }) {
   const [gate, setGate] = useState<string | null>(null);
-  const router = useRouter();
+  const params = useSearchParams();
+  const [novaOpen, setNovaOpen] = useState(() => member && params.get("nova") === "1"); // ?nova=1 from /learn
   const locked = (feature: string, action?: () => void) => () => (member ? action?.() : setGate(feature));
   const { paused, timeScale, focus, focusMoon, uiHidden } = useView((s) => s);
   const zoomedOut = useCosmos((s) => s.mode !== "solar");
@@ -115,6 +117,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
   return (
     <>
       <HelpDialog />
+      {novaOpen && <NovaPanel onClose={() => setNovaOpen(false)} />}
       <GateDialog open={gate !== null} onOpenChange={(o) => !o && setGate(null)} feature={gate ?? ""} />
       <div className={cn("pointer-events-none fixed inset-0 z-10 transition-opacity duration-500", uiHidden && "opacity-0")}>
         {/* Solar System only: title, following cards, planet chips, top buttons */}
@@ -196,7 +199,7 @@ export function Overlay({ member = false }: { member?: boolean }) {
           >
             <Galaxy /> {member ? "Milky Way" : "Zoom out"}
           </Button>
-          <Button size="sm" className="rounded-full" onClick={locked("Nova, the AI teacher", () => router.push("/learn"))}>
+          <Button size="sm" className="rounded-full" onClick={locked("Nova, the AI teacher", () => setNovaOpen((o) => !o))}>
             <Sparkles /> Ask Nova
           </Button>
           {!member && (
