@@ -31,14 +31,17 @@ Each scale is its own layer drawn with 1 world unit = the camera distance, with 
 
 ## Auth
 
-Sign-in uses [Better Auth](https://better-auth.com) with email and password, stored in PostgreSQL.
+Sign-in uses [Better Auth](https://better-auth.com) with email and password, stored in Lakebase Postgres on [Neon](https://neon.com). The repo is linked to the Neon project in `neon.ts`; `.neon` and `.env.local` stay on your machine.
 
 ```bash
-cp .env.example .env.local   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
-npm run db:up                # local Postgres in Docker
+npm i -g neon && neon login
+neon link                    # pick the project, branch production; pulls DATABASE_URL(_UNPOOLED) into .env.local
+# add BETTER_AUTH_SECRET (openssl rand -base64 32) and BETTER_AUTH_URL to .env.local, see .env.example
 npm run db:migrate           # creates user, session, account, verification, jwks, guest_claim
 npm run dev
 ```
+
+The app uses the pooled `DATABASE_URL`; `db:migrate` uses the direct `DATABASE_URL_UNPOOLED`. For a throwaway database per feature, `neon checkout <name> --create` creates a branch and pulls its env. Offline, `npm run db:up` still starts Postgres in Docker; point `DATABASE_URL` at it.
 
 - `src/proxy.ts` sends signed-out visitors from `/learn`, `/dashboard` and `/profile` to `/sign-in`, and gives guests a `gv_anon` id. The member layout re-checks the session against the database.
 - At sign-up, the guest's `gv_anon` id is written to `guest_claim` with the new user id and the cookie is cleared, so the progress service can move guest progress onto the account.
