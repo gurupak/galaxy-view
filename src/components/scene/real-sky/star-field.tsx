@@ -21,6 +21,10 @@ const vertex = /* glsl */ `
   attribute float temp;
   uniform float pixelRatio;
   uniform float fovScale;
+  uniform float uGain;
+  // stars drawn elsewhere as real 3D points (the journey's nearby stars), so they aren't drawn twice
+  uniform vec3 uHide[HIDE_MAX];
+  uniform int uHideN;
   varying vec3 vColor;
   ${STAR_SPRITE_SIZE}
   ${RELATIVITY_GLSL}
@@ -41,11 +45,24 @@ const vertex = /* glsl */ `
     }
     float size;
     starSprite(m, tt, fovScale, pixelRatio, size, vColor);
-    vColor = max(vColor, tt * 0.05 * floorGain);
+    vColor = max(vColor, tt * 0.05 * floorGain) * uGain;
+    vec3 n0 = normalize(position);
+    for (int i = 0; i < HIDE_MAX; i++) {
+      if (i >= uHideN) break;
+      if (dot(n0, uHide[i]) > 0.0 && length(cross(n0, uHide[i])) < 1.5e-4) { vColor = vec3(0.0); gl_PointSize = 0.0; }
+    }
   }
 `;
 
 const fragment = STAR_SPRITE_FRAGMENT;
+export const STAR_HIDE_MAX = 48;
+
+function setHidden(u: Record<string, THREE.IUniform>, hide: THREE.Vector3[] | undefined) {
+  const list = (hide ?? []).slice(0, STAR_HIDE_MAX);
+  list.forEach((v, i) => (u.uHide.value as THREE.Vector3[])[i].copy(v));
+  u.uHideN.value = list.length;
+  u.uHideList.value = hide;
+}
 
 function useStarGeometry() {
   const [geom, setGeom] = useState<THREE.BufferGeometry | null>(null);
@@ -83,13 +100,26 @@ function useStarGeometry() {
   return geom;
 }
 
-export function StarField() {
+/**
+ * `fade` (optional, read every frame) scales brightness. `hide`: unit directions (scene axes) of
+ * catalogue stars to leave out, because the caller draws them itself (at most STAR_HIDE_MAX).
+ */
+export function StarField({ fade, hide }: { fade?: () => number; hide?: THREE.Vector3[] } = {}) {
   const geom = useStarGeometry();
   const gl = useThree((s) => s.gl);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { pixelRatio: { value: 1 }, fovScale: { value: 1 }, ...relativity },
+        uniforms: {
+          pixelRatio: { value: 1 },
+          fovScale: { value: 1 },
+          uGain: { value: 1 },
+          uHide: { value: Array.from({ length: STAR_HIDE_MAX }, () => new THREE.Vector3()) },
+          uHideN: { value: 0 },
+          uHideList: { value: undefined as THREE.Vector3[] | undefined }, // not a GLSL uniform: what uHide was last filled from
+          ...relativity,
+        },
+        defines: { HIDE_MAX: STAR_HIDE_MAX },
         vertexShader: vertex,
         fragmentShader: fragment,
         blending: THREE.AdditiveBlending,
@@ -104,6 +134,8 @@ export function StarField() {
     const u = points.current?.material.uniforms;
     if (!u) return;
     u.pixelRatio.value = gl.getPixelRatio();
+    u.uGain.value = fade ? fade() : 1;
+    if (hide !== u.uHideList.value) setHidden(u, hide);
     // zooming in (narrower field) makes stars a touch larger, like a telescope
     const fov = (camera as THREE.PerspectiveCamera).fov ?? 42;
     u.fovScale.value = Math.min(1.6, Math.max(1, 42 / fov) ** 0.3);

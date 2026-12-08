@@ -9,12 +9,12 @@ const UNLOCKS = [
   "Nova, the AI teacher that flies the camera while it explains",
   "Full fact sheets, sources, missions and live data",
   "The Milky Way, other galaxies and the observable universe",
+  "Light speed journeys to any star or galaxy, with the spacetime diagram",
   "All 4 course levels, quizzes, badges and titles",
   "Progress saved across your devices",
 ];
 
-export function GateDialog({ open, onOpenChange, feature }: { open: boolean; onOpenChange: (o: boolean) => void; feature: string }) {
-  const next = "/explore";
+export function GateDialog({ open, onOpenChange, feature, next = "/explore" }: { open: boolean; onOpenChange: (o: boolean) => void; feature: string; next?: string }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">

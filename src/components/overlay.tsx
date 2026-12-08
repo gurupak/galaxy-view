@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText, Rocket } from "lucide-react";
+import { Pause, Play, Keyboard, RotateCcw, Rewind, FastForward, Orbit, Lock, Sparkles, Galaxy, FileText, Rocket, Hourglass } from "lucide-react";
 import { GateDialog } from "@/components/gate-dialog";
 import { NovaPanel } from "@/components/nova/nova-panel";
 import { Button } from "@/components/ui/button";
@@ -189,6 +189,11 @@ export function Overlay({ member = false }: { member?: boolean }) {
           </span>
           <Button size="sm" variant="outline" className="rounded-full border-cyan-300/40 text-cyan-100" onClick={enterFlight} title="Fly the Vanta-class scout (Shift+F)">
             <Rocket /> Fly
+          </Button>
+          <Button asChild size="sm" variant="outline" className="rounded-full border-amber-300/40 text-amber-100" title="Fly to Proxima Centauri near light speed and watch your clock fall behind Earth's">
+            <Link href="/journey">
+              <Hourglass /> Light journey
+            </Link>
           </Button>
           <Button
             size="sm"
