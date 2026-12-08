@@ -16,7 +16,8 @@
     "bake:ship": "node scripts/bake-ship-textures.mts",
     "build:nearby": "node scripts/build-nearby-stars.mts",
     "db:up": "docker compose up -d db",
-    "db:migrate": "node --env-file-if-exists=.env.local scripts/auth-migrate.mts"
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/auth-migrate.mts",
+    "test:journey": "node --test tests/journey-relativity.test.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

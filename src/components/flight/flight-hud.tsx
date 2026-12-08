@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import * as THREE from "three";
 import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
@@ -590,6 +591,9 @@ function PauseMenu() {
           </Button>
           <Button variant="outline" className="rounded-full border-white/15" onClick={leaveFlight}>
             Leave flight mode
+          </Button>
+          <Button asChild variant="outline" className="rounded-full border-amber-300/40 text-amber-100">
+            <Link href="/journey">Fly to Proxima Centauri: the twin paradox</Link>
           </Button>
         </div>
       </div>
